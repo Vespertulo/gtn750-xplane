@@ -1,0 +1,518 @@
+{
+  "Map": {
+    "capture": "1796051037434679000",
+    "fromHome": "252,180"
+  },
+  "Traffic": {
+    "capture": "1796051040181124000",
+    "fromHome": "330,180"
+  },
+  "Terrain": {
+    "capture": "1796051043034001000",
+    "fromHome": "410,180"
+  },
+  "Weather": {
+    "capture": "1796051045729138000",
+    "fromHome": "490,180"
+  },
+  "Charts": {
+    "capture": "1796051048519320000",
+    "fromHome": "252,256"
+  },
+  "Flight-Plan": {
+    "capture": "1796051051254365000",
+    "fromHome": "330,256"
+  },
+  "Procedures": {
+    "capture": "1796051054025271000",
+    "fromHome": "410,256"
+  },
+  "Nearest": {
+    "capture": "1796051057048291000",
+    "fromHome": "490,256"
+  },
+  "Waypoint-Info": {
+    "capture": "1796051059933524000",
+    "fromHome": "252,330"
+  },
+  "Services": {
+    "capture": "1796051062879309000",
+    "fromHome": "330,330"
+  },
+  "Utilities": {
+    "capture": "1796051065842176000",
+    "fromHome": "410,330"
+  },
+  "System": {
+    "capture": "1796051068798483000",
+    "fromHome": "490,330"
+  },
+  "Direct-To": {
+    "capture": "1796051071598277000",
+    "fromHome": "577,350"
+  },
+  "COM": {
+    "capture": "1796051074443047000",
+    "fromHome": "260,111"
+  },
+  "NAV": {
+    "capture": "1796051077217899000",
+    "fromHome": "492,111"
+  },
+  "Audio": {
+    "capture": "1796051080214559000",
+    "fromHome": "320,82"
+  },
+  "Transponder": {
+    "capture": "1796051083142356000",
+    "fromHome": "432,110"
+  },
+  "Demo": {
+    "capture": "1796051086046752000",
+    "fromHome": "325,405"
+  },
+  "Map.Menu": {
+    "capture": "1796051102729932000",
+    "fromHome": "252,180/324,399"
+  },
+  "Traffic.Menu": {
+    "capture": "1796051107074410000",
+    "fromHome": "330,180/324,399"
+  },
+  "Terrain.Menu": {
+    "capture": "1796051111720520000",
+    "fromHome": "410,180/324,399"
+  },
+  "Flight-Plan.Menu": {
+    "capture": "1796051116010225000",
+    "fromHome": "330,256/324,399"
+  },
+  "Flight-Plan.Waypoint": {
+    "capture": "1796051120242859000",
+    "fromHome": "330,256/292,211"
+  },
+  "Procedures.Departure": {
+    "capture": "1796051124484612000",
+    "fromHome": "410,256/371,180"
+  },
+  "Procedures.Arrival": {
+    "capture": "1796051128679635000",
+    "fromHome": "410,256/371,236"
+  },
+  "Procedures.Approach": {
+    "capture": "1796051133128378000",
+    "fromHome": "410,256/371,283"
+  },
+  "Direct-To.FPL": {
+    "capture": "1796051137334096000",
+    "fromHome": "577,350/442,160"
+  },
+  "Direct-To.Nearest": {
+    "capture": "1796051141402558000",
+    "fromHome": "577,350/503,160"
+  },
+  "Direct-To.Hold": {
+    "capture": "1796051145524092000",
+    "fromHome": "577,350/442,350"
+  },
+  "COM.Find": {
+    "capture": "1796051149841542000",
+    "fromHome": "260,111/288,157"
+  },
+  "NAV.Find": {
+    "capture": "1796051153977495000",
+    "fromHome": "492,111/288,157"
+  },
+  "Nearest.Airport": {
+    "capture": "1796051158216899000",
+    "fromHome": "490,256/291,177"
+  },
+  "Nearest.Intersection": {
+    "capture": "1796051162557621000",
+    "fromHome": "490,256/370,177"
+  },
+  "Nearest.VOR": {
+    "capture": "1796051166837436000",
+    "fromHome": "490,256/451,177"
+  },
+  "Nearest.VRP": {
+    "capture": "1796051171165434000",
+    "fromHome": "490,256/252,249"
+  },
+  "Nearest.NDB": {
+    "capture": "1796051175491286000",
+    "fromHome": "490,256/331,249"
+  },
+  "Nearest.User": {
+    "capture": "1796051179880279000",
+    "fromHome": "490,256/410,249"
+  },
+  "Nearest.Airspace": {
+    "capture": "1796051184326426000",
+    "fromHome": "490,256/490,249"
+  },
+  "Nearest.ARTCC": {
+    "capture": "1796051188669607000",
+    "fromHome": "490,256/291,327"
+  },
+  "Nearest.FSS": {
+    "capture": "1796051192983997000",
+    "fromHome": "490,256/370,327"
+  },
+  "Nearest.WX": {
+    "capture": "1796051197430402000",
+    "fromHome": "490,256/451,327"
+  },
+  "Waypoint-Info.Airport": {
+    "capture": "1796051201718591000",
+    "fromHome": "252,330/291,184"
+  },
+  "Waypoint-Info.Intersection": {
+    "capture": "1796051206101477000",
+    "fromHome": "252,330/370,184"
+  },
+  "Waypoint-Info.VOR": {
+    "capture": "1796051210241594000",
+    "fromHome": "252,330/451,184"
+  },
+  "Waypoint-Info.VRP": {
+    "capture": "1796051214742894000",
+    "fromHome": "252,330/331,245"
+  },
+  "Waypoint-Info.NDB": {
+    "capture": "1796051219093412000",
+    "fromHome": "252,330/409,245"
+  },
+  "Waypoint-Info.User": {
+    "capture": "1796051223202462000",
+    "fromHome": "252,330/291,326"
+  },
+  "Waypoint-Info.Create": {
+    "capture": "1796051227342733000",
+    "fromHome": "252,330/371,326"
+  },
+  "Waypoint-Info.Import": {
+    "capture": "1796051231632049000",
+    "fromHome": "252,330/451,326"
+  },
+  "System.Status": {
+    "capture": "1796051235988824000",
+    "fromHome": "490,330/291,178"
+  },
+  "System.GPS": {
+    "capture": "1796051240151382000",
+    "fromHome": "490,330/371,178"
+  },
+  "System.LRUs": {
+    "capture": "1796051244423042000",
+    "fromHome": "490,330/451,178"
+  },
+  "System.Setup": {
+    "capture": "1796051248620429000",
+    "fromHome": "490,330/291,250"
+  },
+  "System.Alerts": {
+    "capture": "1796051252863646000",
+    "fromHome": "490,330/371,250"
+  },
+  "System.Units": {
+    "capture": "1796051257138294000",
+    "fromHome": "490,330/451,250"
+  },
+  "System.Audio": {
+    "capture": "1796051261356969000",
+    "fromHome": "490,330/291,327"
+  },
+  "System.Backlight": {
+    "capture": "1796051265603449000",
+    "fromHome": "490,330/371,327"
+  },
+  "Weather.SiriusXM": {
+    "capture": "1796051272936175000",
+    "fromHome": "490,180/287,200"
+  },
+  "Weather.FIS-B": {
+    "capture": "1796051275860429000",
+    "fromHome": "490,180/370,200"
+  },
+  "Weather.Connext": {
+    "capture": "1796051278700567000",
+    "fromHome": "490,180/453,200"
+  },
+  "Weather.Stormscope": {
+    "capture": "1796051281600094000",
+    "fromHome": "490,180/333,270"
+  },
+  "Weather.Radar": {
+    "capture": "1796051284486061000",
+    "fromHome": "490,180/412,270"
+  },
+  "Services.Phone": {
+    "capture": "1796051287323449000",
+    "fromHome": "330,330/282,212"
+  },
+  "Services.SMS": {
+    "capture": "1796051290226541000",
+    "fromHome": "330,330/370,212"
+  },
+  "Services.Music": {
+    "capture": "1796051293117142000",
+    "fromHome": "330,330/461,212"
+  },
+  "Services.Position-Reports": {
+    "capture": "1796051296100598000",
+    "fromHome": "330,330/325,291"
+  },
+  "Services.Contacts": {
+    "capture": "1796051299034757000",
+    "fromHome": "330,330/416,291"
+  },
+  "Utilities.VNAV": {
+    "capture": "1796051301876309000",
+    "fromHome": "410,330/251,177"
+  },
+  "Utilities.Trip": {
+    "capture": "1796051304704219000",
+    "fromHome": "410,330/332,177"
+  },
+  "Utilities.Fuel": {
+    "capture": "1796051307710127000",
+    "fromHome": "410,330/410,177"
+  },
+  "Utilities.DALT-TAS-Winds": {
+    "capture": "1796051310503159000",
+    "fromHome": "410,330/490,177"
+  },
+  "Utilities.RAIM": {
+    "capture": "1796051313426738000",
+    "fromHome": "410,330/251,250"
+  },
+  "Utilities.Timers": {
+    "capture": "1796051316399555000",
+    "fromHome": "410,330/332,250"
+  },
+  "Utilities.Messages": {
+    "capture": "1796051319335437000",
+    "fromHome": "410,330/410,250"
+  },
+  "Utilities.Checklists": {
+    "capture": "1796051322207402000",
+    "fromHome": "410,330/490,250"
+  },
+  "Utilities.Logs": {
+    "capture": "1796051325092943000",
+    "fromHome": "410,330/332,326"
+  },
+  "Map.Setup": {
+    "capture": "1796051328785291000",
+    "fromHome": "252,180/324,399/430,231"
+  },
+  "Flight-Plan.Catalog": {
+    "capture": "1796051332436514000",
+    "fromHome": "330,256/324,399/288,231"
+  },
+  "Flight-Plan.Preview": {
+    "capture": "1796051336195645000",
+    "fromHome": "330,256/324,399/288,294"
+  },
+  "Flight-Plan.Hold": {
+    "capture": "1796051339837167000",
+    "fromHome": "330,256/292,211/495,239"
+  },
+  "Flight-Plan.Insert-Before": {
+    "capture": "1796051343516231000",
+    "fromHome": "330,256/292,211/429,203"
+  },
+  "Flight-Plan.Along-Track": {
+    "capture": "1796051347181766000",
+    "fromHome": "330,256/292,211/429,239"
+  },
+  "Waypoint-Info.Airport-Frequencies": {
+    "capture": "1796051350850129000",
+    "fromHome": "252,330/291,184/501,200"
+  },
+  "Waypoint-Info.Airport-Runways": {
+    "capture": "1796051354546350000",
+    "fromHome": "252,330/291,184/241,352"
+  },
+  "Waypoint-Info.Airport-Procedures": {
+    "capture": "1796051358203077000",
+    "fromHome": "252,330/291,184/241,306"
+  },
+  "Waypoint-Info.Airport-Preview": {
+    "capture": "1796051361875957000",
+    "fromHome": "252,330/291,184/241,253"
+  },
+  "Charts.Menu": {
+    "capture": "1796051364775232000",
+    "fromHome": "252,256/324,399"
+  },
+  "Direct-To.Identifier": {
+    "capture": "1796051367628114000",
+    "fromHome": "577,350/466,203"
+  },
+  "Intercom": {
+    "capture": "1796051370476332000",
+    "fromHome": "324,107"
+  },
+  "COM.Nearest": {
+    "capture": "1796051374350798000",
+    "fromHome": "260,111/288,157/253,196"
+  },
+  "COM.Flight-Plan": {
+    "capture": "1796051378026885000",
+    "fromHome": "260,111/288,157/253,238"
+  },
+  "COM.User": {
+    "capture": "1796051381717189000",
+    "fromHome": "260,111/288,157/253,280"
+  },
+  "NAV.Nearest": {
+    "capture": "1796051385418703000",
+    "fromHome": "492,111/288,157/253,196"
+  },
+  "NAV.Flight-Plan": {
+    "capture": "1796051389149944000",
+    "fromHome": "492,111/288,157/253,238"
+  },
+  "NAV.User": {
+    "capture": "1796051392817175000",
+    "fromHome": "492,111/288,157/253,280"
+  },
+  "Audio.Playback": {
+    "capture": "1796051395641110000",
+    "fromHome": "320,82/291,212"
+  },
+  "Audio.Speaker-Volume": {
+    "capture": "1796051398535873000",
+    "fromHome": "320,82/320,266"
+  },
+  "Audio.3D": {
+    "capture": "1796051401405352000",
+    "fromHome": "320,82/291,351"
+  },
+  "Intercom.Pilot": {
+    "capture": "1796051404716580000",
+    "fromHome": "324,107/289,200"
+  },
+  "Intercom.Copilot": {
+    "capture": "1796051407615457000",
+    "fromHome": "324,107/453,200"
+  },
+  "Intercom.Passengers": {
+    "capture": "1796051410596762000",
+    "fromHome": "324,107/372,313"
+  },
+  "Intercom.Menu": {
+    "capture": "1796051413660213000",
+    "fromHome": "324,107/324,399"
+  },
+  "COM.MPDA": {
+    "capture": "1796051418300698000",
+    "fromHome": "260,111/288,157/253,196/474,169"
+  },
+  "COM.Airport-Frequency-Info": {
+    "capture": "1796051422724407000",
+    "fromHome": "252,330/291,184/501,200/350,213"
+  },
+  "Direct-To.Hold-Course": {
+    "capture": "1796051426543053000",
+    "fromHome": "577,350/442,350/272,170"
+  },
+  "Direct-To.Hold-Leg-Time": {
+    "capture": "1796051430252226000",
+    "fromHome": "577,350/442,350/272,350"
+  },
+  "COM.Transferred": {
+    "capture": "1796051502877058000"
+  },
+  "COM.Restored": {
+    "capture": "1796051508660240000"
+  },
+  "NAV.Transferred": {
+    "capture": "1796051514437932000"
+  },
+  "NAV.Restored": {
+    "capture": "1796051520155786000"
+  },
+  "Home": {
+    "capture": "1796051017509083000"
+  },
+  "Startup.Touch-to-Continue": {
+    "capture": "1796049597907099000"
+  },
+  "Startup.Demo-Warning": {
+    "capture": "1796049614507635000"
+  },
+  "Startup.Software-and-Databases": {
+    "capture": "1796049622651162000"
+  },
+  "Startup.Panel-Self-Test": {
+    "capture": "1796049628100736000"
+  },
+  "Procedures.Empty-Plan": {
+    "capture": "1796049638707551000"
+  },
+  "Procedures.Approach-Empty": {
+    "capture": "1796049644819721000"
+  },
+  "Procedures.Select-Approach": {
+    "capture": "1796049649753002000"
+  },
+  "Procedures.Vectors-Preview": {
+    "capture": "1796049655189168000"
+  },
+  "Procedures.Select-Transition": {
+    "capture": "1796049659168702000"
+  },
+  "Procedures.ENLIX-Preview": {
+    "capture": "1796049664751208000"
+  },
+  "Procedures.Activated-ENLIX": {
+    "capture": "1796049672150736000"
+  },
+  "Utilities.Wind-Track": {
+    "capture": "1796051525429148000",
+    "fromHome": "410,330/490,177/288,250"
+  },
+  "Utilities.Wind-Heading": {
+    "capture": "1796051529118219000",
+    "fromHome": "410,330/490,177/369,250"
+  },
+  "Utilities.Wind-Ground-Speed": {
+    "capture": "1796051532831798000",
+    "fromHome": "410,330/490,177/450,250"
+  },
+  "Utilities.Wind-Sensor-Data": {
+    "capture": "1796051536515765000",
+    "fromHome": "410,330/490,177/286,209"
+  },
+  "Utilities.Wind-Barometer": {
+    "capture": "1796051552336798000",
+    "fromHome": "410,330/490,177/464,165"
+  },
+  "Utilities.Wind-CAS": {
+    "capture": "1796051556043463000",
+    "fromHome": "410,330/490,177/371,205"
+  },
+  "Utilities.Wind-TAT": {
+    "capture": "1796051559677846000",
+    "fromHome": "410,330/490,177/464,205"
+  },
+  "Utilities.Wind-Altitude": {
+    "capture": "1796051563623451000",
+    "fromHome": "410,330/490,177/371,163"
+  },
+  "Utilities.Wind-Worked-Example": {
+    "capture": "1796051603492673000"
+  },
+  "Bezel.Direct-To-from-Winds": {
+    "capture": "1796051604799617000"
+  },
+  "Bezel.Home-Short-Press": {
+    "capture": "1796051606100980000"
+  },
+  "Bezel.Home-Long-Press": {
+    "capture": "1796051609991270000"
+  }
+}

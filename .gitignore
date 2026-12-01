@@ -1,0 +1,9 @@
+__pycache__/
+references/*.pdf
+!references/mpda-rnp04.pdf
+automation/node_modules/
+automation/captures/
+.panel-key
+.DS_Store
+# Reference captures of the Garmin trainer stay local (Garmin copyright).
+references/trainer600/
