@@ -2,6 +2,8 @@
 
 A web panel for simulator practice: a GTN 750-style navigator on an iPad, a GFC 500-style autopilot controller, a JPI-style engine monitor and two G5-style flight instruments on an iPhone, all driven live by X-Plane 12 through a small Python bridge.
 
+Overview with screenshots: https://arturodiaz.com/gtn750/
+
 **Unofficial.** This is a personal training aid for home simulator use. It is not affiliated with, endorsed by or derived from the software of Garmin Ltd. or J.P. Instruments; GTN, GFC and G5 are trademarks of Garmin, and EDM is a trademark of J.P. Instruments. It is not for real-world navigation. Navigation data comes from your own X-Plane installation.
 
 Quick start: with X-Plane 12 running the Laminar Cessna 172 SP G1000, run `python3 server.py` and open `http://<your-Mac>.local:8750/` on the iPad and `http://<your-Mac>.local:8750/g5` on the iPhone (same Wi-Fi). Copy `GTNTraining.lua` into FlyWithLua's Scripts folder first. Details below (notes are in Spanish and English as they were written).

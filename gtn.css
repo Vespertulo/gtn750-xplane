@@ -641,3 +641,8 @@ h1[data-wi]::before{content:'';display:inline-block;vertical-align:middle;width:
 .wpNear .wpt{width:20px;height:20px}
 /* The airport header's symbol is the towered-airport diamond. */
 .wpInfo.k1 .wpId .wpt{background:#1f8fe0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.wpInfo.k1 .wpId .wpt::before,.wpInfo.k1 .wpId .wpt::after{background:#fff;left:4px;right:4px;top:11px;height:2px}
+
+/* Flight plan numbers never wrap their unit onto a second line. */
+.flightRows li button>span{white-space:nowrap}
+.flightRows li button>span:nth-child(3){padding-right:8px}
+.flightRows li button{grid-template-columns:206px 8px 96px 86px 1fr}
