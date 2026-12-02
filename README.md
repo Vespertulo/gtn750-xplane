@@ -43,6 +43,18 @@ Any device on your local network can control the simulator. To require a key ins
 
 The bezel and screen keep the unit's native 600 × 708 pixels and scale as a whole. Landscape puts the autopilot and engine monitor in a column beside the GTN; portrait puts them underneath.
 
+### On Windows
+
+The bridge and the FlyWithLua script also run on Windows. Install Python 3.10+ from python.org (tick "Add python.exe to PATH"), then in PowerShell, with your X-Plane folder in place of `C:\X-Plane 12`:
+
+```powershell
+copy GTNTraining.lua "C:\X-Plane 12\Resources\plugins\FlyWithLua\Scripts\"
+mkdir "C:\X-Plane 12\Output\GTNTraining"
+python -X utf8 server.py "C:\X-Plane 12"
+```
+
+`-X utf8` makes Python read X-Plane's data files as UTF-8. Open the panel at `http://<PC IP address>:8750/` (find it with `ipconfig`, under "IPv4 Address"), and allow Python through Windows Firewall on private networks when asked. For the satellite map background, install ImageMagick and tick "Add application directory to your system path".
+
 ## Using it
 
 ### GTN 750

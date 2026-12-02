@@ -12,12 +12,18 @@ void XPLMGetFMSFlightPlanEntryInfo(int plan, int index, int *kind, char *id, int
 void XPLMSetDestinationFMSFlightPlanEntry(int plan, int index);
 void XPLMSetDirectToFMSFlightPlanEntry(int plan, int index);
 ]]
-local X = ffi.load(SYSTEM_DIRECTORY .. "Resources/plugins/XPLM.framework/XPLM")
+local XPLM_LIBRARY = {
+    Windows = "Resources/plugins/XPLM_64.dll",
+    Linux = "Resources/plugins/XPLM_64.so",
+}
+local X = ffi.load(SYSTEM_DIRECTORY .. (XPLM_LIBRARY[ffi.os] or "Resources/plugins/XPLM.framework/XPLM"))
 local dir = SYSTEM_DIRECTORY .. "Output/GTNTraining/"
 local function save(name, content)
     local f = assert(io.open(dir .. name .. ".tmp", "wb"))
     assert(f:write(content))
     assert(f:close())
+    -- Windows cannot rename onto an existing file.
+    if ffi.os == "Windows" then os.remove(dir .. name) end
     assert(os.rename(dir .. name .. ".tmp", dir .. name))
 end
 local function snapshot()
