@@ -1,25 +1,27 @@
-# Garmin GTN 750, GFC 500 and G5 style panel for X-Plane 12
+# Garmin GTN 750, GFC 500 and G5 style panel for X-Plane 12, for Windows and Android tablets
 
-A web panel for instrument practice at home: a GTN 750-style navigator on an iPad with a GFC 500-style autopilot controller and an engine monitor beside it, and two G5-style flight instruments on an iPhone. X-Plane 12 flies the airplane; the panel reads and controls it live through a small Python bridge.
+A web panel for instrument practice at home: a GTN 750-style navigator on a tablet with a GFC 500-style autopilot controller and an engine monitor beside it, and two G5-style flight instruments on a phone. X-Plane 12 flies the airplane; the panel reads and controls it live through a small Python bridge.
 
-Overview with screenshots: https://arturodiaz.com/gtn750/
+> **This fork runs on Windows and is used with an Android tablet.** It is based on [arturodz/gtn750-xplane](https://github.com/arturodz/gtn750-xplane) by Arturo Díaz, which was written for a **Mac** with an **iPad** and an iPhone. All the panel itself is his work; this fork adds what it takes to run the bridge and X-Plane on a Windows PC and to use the panel from Chrome on an Android tablet or phone. The original still works on a Mac, and some instructions below still describe the Mac and iPad setup.
+
+Overview with screenshots of the original: https://arturodiaz.com/gtn750/
 
 **Unofficial.** A personal training aid for home simulator use, built for my own IFR training. It is not affiliated with, endorsed by or derived from the software of Garmin Ltd. or J.P. Instruments. GTN, GFC and G5 are Garmin trademarks and EDM is a J.P. Instruments trademark. Not for real-world navigation.
 
 ## What you need
 
-- A Mac running **X-Plane 12** (12.1 or later, for its built-in web API) with the Laminar **Cessna 172 SP G1000**. The bridge drives that aircraft's GPS and autopilot and refuses others.
+- A **Windows** PC running **X-Plane 12** (12.1 or later, for its built-in web API) with the Laminar **Cessna 172 SP G1000**. The bridge drives that aircraft's GPS and autopilot and refuses others. A Mac works too, as in the original project.
 - The **FlyWithLua** plugin for X-Plane 12.
-- **Python 3.10+**. No packages to install.
-- An **iPad** for the GTN, autopilot and engine monitor, and optionally an **iPhone** for the two G5s, on the same Wi-Fi as the Mac. Any modern browser works, including one on the Mac itself.
+- **Python 3.10+** (on Windows, from python.org with "Add python.exe to PATH" ticked). No packages to install.
+- An **Android tablet** for the GTN, autopilot and engine monitor, and optionally a phone for the two G5s, on the same Wi-Fi as the PC. Chrome on Android works; so does any modern browser, including one on the PC itself, or an iPad and iPhone as in the original.
 - Optional: current navigation data in X-Plane (for example a Navigraph subscription installed with their FMS Data Manager). Without it you get the older cycle that ships with X-Plane.
 
 ## Install
 
 1. Get the code:
    ```sh
-   git clone https://github.com/arturodz/gtn750-xplane.git
-   cd gtn750-xplane
+   git clone https://github.com/Vespertulo/gtn750-xplane-windows.git
+   cd gtn750-xplane-windows
    ```
 2. Install the X-Plane side. From the repository folder, with your X-Plane folder in place of `~/X-Plane 12` if it is elsewhere:
    ```sh
@@ -76,7 +78,7 @@ Tap a mode key to engage it; armed and active modes are lit. Drag the **HDG** an
 
 RPM and manifold pressure dials, EGT and CHT bars per cylinder with the CHT limit, oil and fuel flow gauges, and fuel used, remaining and endurance. Tap a cylinder to select it. Limits come from the aircraft loaded in X-Plane. A TIT column appears on turbocharged engines.
 
-### G5s (iPhone)
+### G5s (phone)
 
 Attitude on one, HSI on the other. Turn a knob by dragging on it; tap it for the menu (heading, course, altitude, baro). On the HSI, **CTR** centres the needle, and holding the knob syncs the heading bug.
 
