@@ -24,6 +24,7 @@ output{position:fixed;z-index:2;top:45%;left:10%;width:80%;text-align:center;bac
 .glass aside button[aria-pressed="true"]{outline:2px solid #61e7ff;outline-offset:-2px}
 .glass aside.supplemental{height:auto;width:auto;background:#101316;color:#61e7ff;padding:2px 5px}
 #connection{display:block;margin:0 auto;padding:4px 12px max(4px,env(safe-area-inset-bottom));border:0;background:transparent;color:#bdc9d0;font:600 13px -apple-system,Arial,sans-serif}#connection.hint{color:#ffda71}
+#fullscreen{position:fixed;right:max(4px,env(safe-area-inset-right));bottom:max(0px,env(safe-area-inset-bottom));width:44px;height:30px;display:grid;place-items:center;border:0;background:transparent;color:#bdc9d0}#fullscreen[hidden]{display:none}
 #pairHelp{max-width:min(32rem,88vw);border:1px solid #64717c;border-radius:8px;background:#15191d;color:white;padding:16px}#pairHelp p{line-height:1.4}#pairHelp button{min-height:44px}
 footer .quick{min-width:44px;width:auto;padding:0 8px;font:600 13px Arial;color:#65e9ff;touch-action:manipulation}
 .quickFields{display:flex;gap:4px}.frame.off .quickFields{visibility:hidden}
@@ -34,6 +35,6 @@ footer .quick{min-width:44px;width:auto;padding:0 8px;font:600 13px Arial;color:
 </style>
 <main><section aria-label="G5 de actitud"><div class="frame"><div class="glass"><canvas id="att" aria-label="Horizonte, velocidad y altitud"></canvas><aside aria-live="polite"></aside></div><footer><button class="power" aria-label="Power and backlight">⏻</button><div class="quickFields"></div><button class="knob" aria-label="Selection knob" title="Rotate or drag up/down; press to select"></button></footer></div></section>
 <section aria-label="G5 HSI"><div class="frame"><div class="glass"><canvas id="hsi" aria-label="Rumbo, curso y desviación lateral"></canvas><aside aria-live="polite"></aside></div><footer><button class="power" aria-label="Power and backlight">⏻</button><div class="quickFields"></div><button class="knob" aria-label="Selection knob" title="Rotate or drag up/down; press to select"></button></footer></div></section></main>
-<button id="connection" aria-haspopup="dialog">Conexión con X-Plane</button>
+<button id="connection" aria-haspopup="dialog">Conexión con X-Plane</button><button id="fullscreen" type="button" aria-label="Full screen"></button>
 <dialog id="quickPad" aria-labelledby="quickTitle"><h2 id="quickTitle"></h2><strong id="quickValue" aria-live="polite"></strong><div id="quickKeys"></div><div class="padActions"><button id="quickCancel">Cancelar</button><button id="quickSet">Aplicar</button></div></dialog>
 <dialog id="pairHelp" aria-labelledby="pairTitle"><h2 id="pairTitle">Conexión con X-Plane</h2><p id="pairInfo"></p><form method="dialog"><button>Cerrar</button></form></dialog><output role="status">Conectando con X-Plane…</output><script src="/pairing.js"></script><script src="/g5.js"></script></html>

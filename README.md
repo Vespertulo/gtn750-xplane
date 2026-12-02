@@ -37,7 +37,7 @@ Overview with screenshots: https://arturodiaz.com/gtn750/
    ```
    If X-Plane is not in `~/X-Plane 12`, pass its folder: `python3 server.py "/path/to/X-Plane 12"`.
 3. On the iPad open `http://<your-mac>.local:8750/` and on the iPhone `http://<your-mac>.local:8750/g5`. `<your-mac>` is the Mac's name under System Settings → General → Sharing → Local hostname. The Mac's IP address works too.
-4. For a full screen without Safari's tabs: Share → **Add to Home Screen**, then open the panel from that icon.
+4. For a full screen, tap the full-screen key at the bottom of the GTN bezel (bottom right on the G5 page); tap it again to leave. It is hidden where the browser can't go full screen, such as Safari on iPhone. Or use Share → **Add to Home Screen** and open the panel from that icon, which also hides Safari's bars.
 
 Any device on your local network can control the simulator. To require a key instead, start with `python3 server.py --require-key`, open `http://127.0.0.1:8750/pair` on the Mac, and open the address it shows on each device.
 

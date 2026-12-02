@@ -19,7 +19,7 @@ main>aside,#engineMonitor{container-type:inline-size}
 .display button:active:enabled{background:#0b4a66;border-color:var(--cyan)}
 .display button:disabled{color:#7c8288}
 .bezel{inset:9px 6px 12px auto;width:70px}.model{font-size:13px}
-#home{font-size:13px;min-height:48px;min-width:58px}#dto{font-size:22px;min-height:48px;min-width:58px}
+#home{font-size:13px;min-height:48px;min-width:58px}#dto{font-size:22px;min-height:48px;min-width:58px}#fullscreen{min-height:48px;min-width:58px}
 
 /* Top strip, y 0–120. The first 35 px carry the knob legend on the unit. */
 .radioStrip{height:122px;grid-template-columns:117px 102px 77px 95px 116px;justify-content:space-between;gap:0;padding:2px 2px 2px 35px;background:#16181d;border-bottom:2px solid #8a8f96}
