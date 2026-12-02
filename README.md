@@ -51,7 +51,7 @@ To try the panel without X-Plane, start the bridge with `--demo`:
 python3 server.py --demo
 ```
 
-On Windows: `python server.py --demo`. Nothing else is needed: no X-Plane, no FlyWithLua, no navigation data.
+On Windows: double-click `start-demo.bat` in the repository folder, or run `python server.py --demo`. Nothing else is needed: no X-Plane, no FlyWithLua, no navigation data.
 
 The bridge then uses a small bundled sample database (David, Panama, a few nearby airports and the RNAV 04 approach into MPDA) and a simulated C172 instead of the simulator. The airplane starts 10 NM before ENLIX on autopilot, flies the approach, the missed approach and two laps of the hold at ESLEK, and then starts over (about 30 minutes a round). The terminal prints the addresses to open on the tablet (`http://<computer IP>:8750/`) and phone (`/g5`); allow Python through the firewall on private networks if asked.
 
