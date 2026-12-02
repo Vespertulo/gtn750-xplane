@@ -39,12 +39,25 @@ Overview with screenshots of the original: https://arturodiaz.com/gtn750/
    ```
    If X-Plane is not in `~/X-Plane 12`, pass its folder: `python3 server.py "/path/to/X-Plane 12"`.
 3. On the iPad open `http://<your-mac>.local:8750/` and on the iPhone `http://<your-mac>.local:8750/g5`. `<your-mac>` is the Mac's name under System Settings → General → Sharing → Local hostname. The Mac's IP address works too.
-4. For a full screen without Safari's tabs: Share → **Add to Home Screen**, then open the panel from that icon.
+4. For a full screen, tap the full-screen key at the bottom of the GTN bezel (bottom right on the G5 page); tap it again to leave. It is hidden where the browser can't go full screen, such as Safari on iPhone. Or use Share → **Add to Home Screen** and open the panel from that icon, which also hides Safari's bars.
 
 Any device on your local network can control the simulator. To require a key instead, start with `python3 server.py --require-key`, open `http://127.0.0.1:8750/pair` on the Mac, and open the address it shows on each device.
 
 The bezel and screen keep the unit's native 600 × 708 pixels and scale as a whole. Landscape puts the autopilot and engine monitor in a column beside the GTN; portrait puts them underneath.
 
+## Demo mode (no X-Plane)
+
+To try the panel without X-Plane, start the bridge with `--demo`:
+
+```sh
+python3 server.py --demo
+```
+
+On Windows: double-click `start-demo.bat` in the repository folder, or run `python server.py --demo`. In a Git clone, `start-demo.bat` first pulls the latest changes of the current branch. Nothing else is needed: no X-Plane, no FlyWithLua, no navigation data.
+
+The bridge then uses a small bundled sample database (David, Panama, a few nearby airports and the RNAV 04 approach into MPDA) and a simulated C172 instead of the simulator. The airplane starts 10 NM before ENLIX on autopilot, flies the approach, the missed approach and two laps of the hold at ESLEK, and then starts over (about 30 minutes a round). The terminal prints the addresses to open on the tablet (`http://<computer IP>:8750/`) and phone (`/g5`); allow Python through the firewall on private networks if asked.
+
+The panel works as with X-Plane: autopilot keys and knobs, radios, transponder, Direct-To, flight plan edits and loading or activating the approach all act on the simulated airplane. With HDG selected it follows the heading bug; otherwise it keeps flying the GPS flight plan, even with the autopilot off. The sample data is approximate and partly made up, so use it for trying the panel, not for navigation. The map has no satellite or terrain background in demo mode.
 ### On Windows
 
 The bridge and the FlyWithLua script also run on Windows. Install Python 3.10+ from python.org (tick "Add python.exe to PATH"), then in PowerShell, with your X-Plane folder in place of `C:\X-Plane 12`:
@@ -95,7 +108,7 @@ The panel reads the same data X-Plane uses: `Custom Data` in the X-Plane folder 
 
 ## Development
 
-`server.py` serves the pages and talks to X-Plane's web API (port 8086) and UDP data output (port 49000). `GTNTraining.lua` edits the GPS flight plan from inside the simulator. Front-end code is plain JavaScript and CSS with no build step.
+`server.py` serves the pages and talks to X-Plane's web API (port 8086) and UDP data output (port 49000). `demo.py` stands in for both in demo mode: it writes the sample data in X-Plane's file formats and answers the same web API calls from a simulated airplane. `GTNTraining.lua` edits the GPS flight plan from inside the simulator. Front-end code is plain JavaScript and CSS with no build step.
 
 Tests run against the local bridge and never write to the simulator:
 

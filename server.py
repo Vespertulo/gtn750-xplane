@@ -56,6 +56,23 @@ def reload_navdata(install):
     _cycle_stamp = stamp
 
 
+def local_addresses():
+    """This computer's addresses on the local network, for the start-up message."""
+    found = []
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.connect(("192.0.2.1", 9))  # sends nothing; picks the interface a LAN route would use
+            found.append(probe.getsockname()[0])
+    except OSError:
+        pass
+    try:
+        found += [info[4][0] for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET)]
+    except OSError:
+        pass
+    found = [a for a in dict.fromkeys(found) if ipaddress.ip_address(a).is_private and not a.startswith("127.")]
+    return found or [socket.gethostname()]
+
+
 class RouteConflict(Exception):
     pass
 
@@ -325,6 +342,7 @@ class Handler(BaseHTTPRequestHandler):
                     except (ValueError, KeyError, OSError):
                         payload["destDistance"]=None
                     payload["hasEnroute"] = len(info) >= 3 and int(info[2]) > 0
+                    payload["demo"] = self.server.demo
                 else:
                     payload = position()
             except (OSError, ValueError, KeyError, IndexError, TypeError):
@@ -347,9 +365,14 @@ if __name__ == "__main__":
     # Several displays poll at once; the default backlog of 5 drops connections under that load.
     ThreadingHTTPServer.request_queue_size = 128
     server = ThreadingHTTPServer(("", 8750), Handler)
-    args = [a for a in sys.argv[1:] if a != "--require-key"]
+    args = [a for a in sys.argv[1:] if a not in ("--require-key", "--demo")]
     server.require_key = "--require-key" in sys.argv
-    server.install = Path(args[0]).expanduser() if args else Path.home() / "X-Plane 12"
+    server.demo = "--demo" in sys.argv
+    if server.demo:
+        import demo
+        server.install = demo.start()
+    else:
+        server.install = Path(args[0]).expanduser() if args else Path.home() / "X-Plane 12"
     keyfile = ROOT / ".panel-key"
     if not keyfile.exists():
         with open(keyfile, "x", opener=lambda path, flags: os.open(path, flags, 0o600)) as f:
@@ -357,4 +380,13 @@ if __name__ == "__main__":
     server.key = keyfile.read_text().strip()
     server.control_lock = threading.Lock()
     airports(server.install)
-    server.serve_forever()
+    if server.demo:
+        print("Demo mode: no X-Plane needed. A simulated C172 is flying the RNAV 04 approach into David (MPDA).")
+    print("Panel running. On a tablet on the same Wi-Fi, open:")
+    for address in local_addresses():
+        print(f"  GTN 750:  http://{address}:8750/      G5s:  http://{address}:8750/g5")
+    print("Press Ctrl+C to stop.")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
