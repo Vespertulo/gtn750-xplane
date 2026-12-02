@@ -364,14 +364,40 @@ for(const [id,dir] of [['pgUp',-1],['pgDown',1]])el(id).onclick=()=>{const s=pag
 new MutationObserver(updatePager).observe(el('screen'),{childList:true,subtree:true});
 el('screen').addEventListener('scroll',updatePager,true);
 // The screen keeps its 600 × 708 pixels; the whole unit scales to the space the device leaves.
-function fitPanel(){
-  const unit=document.querySelector('.unit'),W=innerWidth,H=innerHeight,landscape=W>H&&W>=700;
-  document.body.classList.toggle('landscape',landscape);
-  unit.style.zoom=1;
-  const w=unit.offsetWidth,h=unit.offsetHeight;
-  unit.style.zoom=Math.max(.4,landscape?Math.min((H-12)/h,(W-354)/w):Math.min((W-12)/w,Math.max(.5,(H-424)/h)));
-  drawMap();
+// In full screen (or from the Home Screen icon) the page must not scroll: if the side column still
+// overflows, the whole panel shrinks until everything fits the screen.
+// How much the panel exceeds the screen (1 = fits): the page itself, plus engine readings spilling out of their box.
+function panelOverflow(){
+  const r=document.documentElement,em=document.getElementById('engineMonitor'),z=parseFloat(getComputedStyle(document.querySelector('main')).zoom)||1;
+  r.classList.remove('fit');const h=r.scrollHeight,w=r.scrollWidth;r.classList.add('fit');
+  const spill=em?Math.max(0,em.scrollHeight-em.clientHeight)*z:0;
+  return Math.max((Math.max(h,innerHeight)+spill)/innerHeight,w/innerWidth);
 }
-addEventListener('resize',fitPanel);fitPanel();
+function fitPanel(){
+  const doc=document,root=doc.documentElement,main=doc.querySelector('main'),unit=doc.querySelector('.unit');
+  const full=!!(doc.fullscreenElement||doc.webkitFullscreenElement||navigator.standalone||matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches);
+  root.classList.toggle('fit',full);
+  const W=innerWidth,H=innerHeight,landscape=W>H&&W>=700;
+  document.body.classList.toggle('landscape',landscape);
+  let z=1;
+  for(let i=0;i<4;i++){
+    const w0=W/z,h0=H/z;
+    main.style.zoom=z===1?'':z;main.style.height=full&&landscape&&z<1?h0+'px':'';
+    unit.style.zoom=1;
+    const w=unit.offsetWidth,h=unit.offsetHeight;
+    unit.style.zoom=Math.max(.4,landscape?Math.min((h0-12)/h,(w0-354)/w):Math.min((w0-12)/w,Math.max(.5,(h0-424)/h)));
+    if(!full)break;
+    const over=panelOverflow();
+    if(over<=1.002)break;
+    z=Math.max(.3,z/over*.995);
+  }
+  const zooms=main.style.zoom+'/'+unit.style.zoom;
+  if(zooms!==fitPanel.last){fitPanel.last=zooms;drawMap();}
+}
+addEventListener('resize',()=>{fitPanel.last='';fitPanel();});fitPanel();
+for(const e of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>requestAnimationFrame(fitPanel));
+// Live readings can change the side column after the fit; check once a second and fit again if it overflows.
+// Also retry at full size while shrunk, in case the overflow was only while the readings loaded.
+setInterval(()=>{if(document.documentElement.classList.contains('fit')&&(panelOverflow()>1.002||document.querySelector('main').style.zoom))fitPanel();},1000);
 render(); telemetry();
 </script><script src="/cockpit.js"></script></html>
