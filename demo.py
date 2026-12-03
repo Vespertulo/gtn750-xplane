@@ -166,6 +166,8 @@ def write_navdata(root):
 R = cockpit.REFS
 RADIO = cockpit.RADIO
 RADIO_OBS = RADIO+"nav1_obs_deg_mag_pilot"
+NAV2_ID = "sim/cockpit2/radios/indicators/nav2_nav_id"
+INDICATORS = "sim/cockpit2/radios/indicators/"
 GAUGES = "sim/cockpit2/gauges/indicators/"
 HSI = "sim/cockpit2/radios/indicators/hsi_"
 ENGINE = "sim/cockpit2/engine/indicators/"
@@ -211,6 +213,8 @@ class Sim:
             d[name] = 0
         for name in cockpit.g5_names().values():
             d.setdefault(name, 0)
+        for name in cockpit.radio_names().values():
+            d.setdefault(name, 0)
         d.update({R["AP"]: 1, R["NAV"]: 2, R["ALT"]: 2, R["FD"]: 1, R["YD"]: 0, R["CDI"]: 2,
                   R["altitude"]: 3000, R["bug"]: 120, R["vs"]: 0, R["ias"]: 100, R["verticalMode"]: 6,
                   R["lateralMode"]: 2, R["MIC"]: 6, R["listen_com1"]: 1, R["listen_nav1"]: 0,
@@ -221,6 +225,11 @@ class Sim:
                   "sim/cockpit2/gauges/actuators/barometer_setting_in_hg_pilot": 29.92,
                   RADIO_OBS: 42, "sim/cockpit/radios/gps_obs_degm": 0,
                   "sim/aircraft/view/acf_relative_path": ACF})
+        # The rest of the radio stack: COM2 on Panama Center, NAV2 also on DAVID, ADF on 190 kHz.
+        d.update({RADIO+"com2_frequency_hz_833": 133000, RADIO+"com2_standby_frequency_hz_833": 132500,
+                  RADIO+"nav2_frequency_hz": 11430, RADIO+"nav2_standby_frequency_hz": 11535,
+                  RADIO+"adf1_frequency_hz": 190, RADIO+"adf1_standby_frequency_hz": 375, RADIO+"adf1_power": 2,
+                  R["listen_com2"]: 0, R["listen_nav2"]: 0, NAV2_ID: ""})
         d.update({ENGINE+"engine_speed_rpm": [2400.0], ENGINE+"MPR_in_hg": [22.0], ENGINE+"power_watts": [90000.0],
                   "sim/aircraft/engine/acf_pmax_per_engine": [134226.0], ENGINE+"fuel_flow_kg_sec": [0.0068],
                   ENGINE+"oil_pressure_psi": [62.0], ENGINE+"oil_temperature_deg_C": [185.0],
@@ -301,9 +310,10 @@ class Sim:
             d[R["altitude"]] = max(0, d[R["altitude"]]+(100 if short.endswith("up") else -100))
         elif short in ("vertical_speed_up", "vertical_speed_down"):
             d[R["vs"]] += 100 if short.endswith("up") else -100
-        elif short in ("com1_standy_flip", "nav1_standy_flip"):
+        elif short.endswith("_standy_flip"):
             radio = short[:4]
-            a, s = R[radio+"_active_khz"], R[radio+"_standby_khz"]
+            names = cockpit.radio_names()
+            a, s = names[radio.replace("adf1", "adf")+"Active"], names[radio.replace("adf1", "adf")+"Standby"]
             d[a], d[s] = d[s], d[a]
         elif short == "g1000n1_softkey5":  # OBS, or SUSP at the missed approach point
             if d[R["seq"]] == 2:
@@ -679,6 +689,16 @@ class Sim:
         d.update({R["nav1Id"]: "DAV" if tuned else "", R["nav1DmeId"]: "DAV" if tuned else "",
                   R["nav1HasDme"]: int(tuned), R["nav1DmeNm"]: distance(here, DAV) if tuned else 0,
                   "sim/cockpit2/radios/indicators/nav1_bearing_deg_mag": (bearing(here, DAV)+MAG_VAR) % 360})
+        # NAV2 and the DME readouts (distance, closure speed, minutes to the station) for both receivers.
+        closing = tas*math.cos(math.radians(bearing(here, DAV)-self.track))
+        for radio in ("nav1", "nav2"):
+            on = d[RADIO+radio+"_frequency_hz"] == 11430
+            nm = distance(here, DAV)
+            d.update({INDICATORS+radio+"_has_dme": int(on), INDICATORS+radio+"_dme_distance_nm": nm if on else 0,
+                      INDICATORS+radio+"_dme_speed_kts": abs(closing) if on else 0,
+                      INDICATORS+radio+"_dme_time_min": min(99, 60*nm/closing) if on and closing > 30 else 0})
+        d[NAV2_ID] = "DAV" if d[RADIO+"nav2_frequency_hz"] == 11430 else ""
+        d["sim/flightmodel2/position/pressure_altitude"] = self.alt
         gps = d[R["CDI"]] == 2
         glide_dots = max(-2.5, min(2.5, (self.alt-self.glide_alt())/max(60, 150*distance(here, RW04)/5)))
         # A little light chop on the attitude display only, so the G5s look alive on straight legs.
@@ -739,5 +759,6 @@ def start():
     cockpit._cockpit_feed.read = feed(lambda: {k: v for k, v in cockpit.REFS.items() if k not in cockpit.STRINGS},
                                       lambda: {k: cockpit.text(k) for k in cockpit.STRINGS})
     cockpit._g5_feed.read = feed(cockpit.g5_names, cockpit._g5_extra)
+    cockpit._radio_feed.read = feed(cockpit.radio_names, cockpit._radio_extra)
     threading.Thread(target=sim.run, daemon=True).start()
     return root

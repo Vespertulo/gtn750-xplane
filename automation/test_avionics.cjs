@@ -1,0 +1,79 @@
+// Radio stack page. Run it against the demo (python server.py --demo): it changes the radios it tests.
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright-core');
+(async () => {
+  const browser = await chromium.launch(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'});
+  const state = async () => (await fetch('http://localhost:8750/avionics-state')).json();
+  const until = async (test, what) => {
+    for (let i = 0; i < 40; i++) { if (test(await state())) return; await new Promise(r => setTimeout(r, 100)); }
+    assert.fail('Aircraft did not show: '+what);
+  };
+  try {
+    assert((await state()).demo, 'Start the bridge with --demo first; this test changes the radios.');
+    const page = await browser.newPage({viewport:{width:800,height:1280},hasTouch:true});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto('http://localhost:8750/avionics');
+    await page.waitForFunction(() => document.querySelector('output').hidden);
+    assert.match(await page.locator('#connection').innerText(), /Controls enabled · Demo/);
+    // Every radio fits a tablet in both orientations, with no scrolling.
+    for (const size of [{width:800,height:1280},{width:1280,height:800},{width:412,height:915}]) {
+      await page.setViewportSize(size);
+      const fits = await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth &&
+        [...document.querySelectorAll('.unit')].every(u => { const r = u.getBoundingClientRect(); return r.bottom <= innerHeight && r.right <= innerWidth && u.scrollHeight <= u.clientHeight+1; }));
+      assert(fits, 'Radio stack overflows at '+size.width+'x'+size.height);
+    }
+    await page.setViewportSize({width:800,height:1280});
+    const s0 = await state();
+    // COM 1: center right raises the standby by 25 kHz, ring left lowers it by 1 MHz, then swap.
+    await page.getByRole('button', {name:'COM 1 up kHz'}).dispatchEvent('pointerdown');
+    await page.getByRole('button', {name:'COM 1 up kHz'}).dispatchEvent('pointerup');
+    await until(s => s.com1Standby === s0.com1Standby+25, 'COM 1 standby +25 kHz');
+    await page.getByRole('button', {name:'COM 1 down MHz'}).dispatchEvent('pointerdown');
+    await page.getByRole('button', {name:'COM 1 down MHz'}).dispatchEvent('pointerup');
+    await until(s => s.com1Standby === s0.com1Standby+25-1000, 'COM 1 standby -1 MHz');
+    await page.getByRole('button', {name:'Swap COM 1 active and standby'}).click();
+    await until(s => s.com1Active === s0.com1Standby-975 && s.com1Standby === s0.com1Active, 'COM 1 swap');
+    // NAV 2 typed on the keypad.
+    await page.locator('[data-k="nav2Standby"]').click();
+    for (const d of '10850') await page.locator('#padKeys button', {hasText:new RegExp('^'+d+'$')}).click();
+    await page.locator('#padSet').click();
+    await until(s => s.nav2Standby === 108500, 'NAV 2 standby 108.50');
+    // Audio panel.
+    await page.getByRole('button', {name:'Transmit on COM 2'}).click();
+    await until(s => s.mic === 7, 'COM 2 mic');
+    await page.getByRole('button', {name:'Listen to NAV 1'}).click();
+    await until(s => s.listen_nav1 === 1, 'NAV 1 audio');
+    await page.getByRole('button', {name:'Transmit on COM 1'}).click();
+    await page.getByRole('button', {name:'Listen to NAV 1'}).click();
+    // Transponder code, mode and ident.
+    for (const d of '4521') await page.getByRole('button', {name:'Digit '+d}).click();
+    await until(s => s.xpdrCode === 4521, 'squawk 4521');
+    await page.getByRole('button', {name:'Transponder SBY'}).click();
+    await until(s => s.xpdrMode === 1, 'transponder standby');
+    await page.getByRole('button', {name:'Set VFR code 1200'}).click();
+    await page.getByRole('button', {name:'Transponder ALT'}).click();
+    await page.getByRole('button', {name:'Ident'}).click();
+    await until(s => s.xpdrIdent === 1 && s.xpdrMode === 3 && s.xpdrCode === 1200, 'ident in ALT on 1200');
+    // ADF: tune the standby, swap, BFO.
+    const a0 = await state();
+    await page.getByRole('button', {name:'ADF up 10 kHz'}).dispatchEvent('pointerdown');
+    await page.getByRole('button', {name:'ADF up 10 kHz'}).dispatchEvent('pointerup');
+    await until(s => s.adfStandby === a0.adfStandby+10, 'ADF standby +10');
+    await page.getByRole('button', {name:'Swap ADF active and standby'}).click();
+    await until(s => s.adfActive === a0.adfStandby+10, 'ADF swap');
+    await page.getByRole('button', {name:'Beat frequency oscillator'}).click();
+    await until(s => s.adfMode === 3, 'ADF BFO');
+    await page.getByRole('button', {name:'Beat frequency oscillator'}).click();
+    // DME shows the selected NAV receiver.
+    await page.getByRole('button', {name:'DME from NAV 1'}).click();
+    await page.getByRole('button', {name:'Show distance, ground speed and time'}).click();
+    assert.match(await page.locator('[data-d="nm"]').innerText(), /^\d+\.\d$/);
+    // Swap back so the demo keeps DAVID on NAV 1.
+    await page.getByRole('button', {name:'Swap COM 1 active and standby'}).click();
+    assert.deepEqual(errors, []);
+    console.log('avionics: ok');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exit(1); });

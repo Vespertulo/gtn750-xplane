@@ -59,6 +59,8 @@ The bridge then uses a small bundled sample database (David, Panama, a few nearb
 
 **Two G5s on your phone, in demo mode.** The G5 page runs from the same demo: start it as above, then on the phone open `http://<computer IP>:8750/g5` (the "G5s" address the terminal prints). Both instruments show the simulated airplane live: attitude, airspeed and altitude tapes, the HSI with the GPS course and glide path, and a bit of light chop so they move on straight legs. The status line at the bottom says "Demo". The knobs work too: heading bug, baro (the altitude tape follows it) and altitude, plus course when the GTN is on VLOC or GPS OBS. During the approach the demo pilot sets the selected altitude to each step-down altitude, so a change to the altitude knob there is overridden. The tablet (GTN) and the phone (G5s) can be open at the same time and show the same flight.
 
+**The radio stack, in demo mode.** Open `http://<computer IP>:8750/avionics` (the "Radios" address the terminal prints) on the tablet. It shows an audio panel, COM 1 / NAV 1, COM 2 / NAV 2, a transponder, a DME and an ADF, and fills the screen without scrolling in either orientation (two columns in landscape). In the demo, NAV 1 and NAV 2 are on the DAVID VOR/DME (114.30), so the DME counts down the distance, ground speed and minutes to the station; tune a NAV to anything else and the DME shows dashes.
+
 The panel works as with X-Plane: autopilot keys and knobs, radios, transponder, Direct-To, flight plan edits and loading or activating the approach all act on the simulated airplane. With HDG selected it follows the heading bug; otherwise it keeps flying the GPS flight plan, even with the autopilot off. The sample data is approximate and partly made up, so use it for trying the panel, not for navigation. The map has no satellite or terrain background in demo mode.
 
 ### On Windows
@@ -98,6 +100,18 @@ RPM and manifold pressure dials, EGT and CHT bars per cylinder with the CHT limi
 
 Attitude on one, HSI on the other. Turn a knob by dragging on it; tap it for the menu (heading, course, altitude, baro). On the HSI, **CTR** centres the needle, and holding the knob syncs the heading bug.
 
+### Radio stack (`/avionics`)
+
+An original, generic radio stack for X-Plane's standard radios, whichever aircraft is loaded:
+
+- **Audio panel**: COM 1 MIC / COM 2 MIC choose the transmitter; COM 1, COM 2, NAV 1, NAV 2, ADF, DME and MKR toggle what you hear. The O, M and I lamps light over marker beacons.
+- **COM / NAV**: the knobs tune the standby frequency. Tap or hold the outer ring for MHz and the center for kHz; the left half goes down, the right half up (a mouse wheel turns kHz, Shift+wheel MHz). Tap a standby frequency to type it. **⇄** swaps active and standby. Under NAV active is the station identifier when one is received.
+- **Transponder**: OFF / SBY / ON / ALT, four digit keys for the code (CLR deletes a digit), VFR for 1200 and IDENT. In ALT the window shows the pressure altitude being reported.
+- **DME**: N1 / N2 picks the receiver, FREQ / GS/T picks what the window shows next to the distance (the NAV frequency, or ground speed and minutes to the station).
+- **ADF**: ON/OFF, ADF (antenna or ADF mode), BFO, FRQ ⇄ to swap, FLT/ET for the flight and elapsed timers and SET/RST to restart the elapsed timer. The knob tunes the standby in 10 kHz (ring) and 1 kHz (center) steps; tap the standby to type it.
+
+Tap the status line at the bottom for these hints on the tablet.
+
 ## Navigation data
 
 The panel reads the same data X-Plane uses: `Custom Data` in the X-Plane folder if you have installed a cycle there, otherwise X-Plane's default data. After installing a new cycle, restart X-Plane; the bridge picks it up on its own.
@@ -121,6 +135,8 @@ NODE_PATH=<folder with playwright-core> node test_panel.cjs
 NODE_PATH=<folder with playwright-core> node automation/test_navigation_touch.cjs
 NODE_PATH=<folder with playwright-core> node automation/test_g5.cjs
 ```
+
+`automation/test_avionics.cjs` changes the radios, so it refuses to run unless the bridge was started with `--demo`.
 
 `automation/test_approach_touch.cjs` is different: it loads an approach into the running simulator on purpose.
 
