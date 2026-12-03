@@ -10,7 +10,7 @@ Overview with screenshots of the original: https://arturodiaz.com/gtn750/
 
 ## Quick start
 
-1. Install the plugin: copy the `GTN750` folder from the [latest release](https://github.com/Vespertulo/gtn750-xplane-windows/releases) into `X-Plane 12\Resources\plugins\` (details below).
+1. Install the plugin: download it (see [Install the plugin](#install-the-plugin)), then copy its `GTN750` folder into `X-Plane 12\Resources\plugins\`.
 2. Start X-Plane and load a flight.
 3. Open **Plugins → GTN 750 Panel → Show tablet addresses** and open the GTN address, such as `http://192.168.1.20:8750/`, in Chrome on the Android tablet, on the same Wi-Fi as the PC.
 4. Tap the **panel key** (right bezel of the GTN, between HOME and D➜) to switch between the GTN 750, the G5s and the Radios.
@@ -26,13 +26,15 @@ Overview with screenshots of the original: https://arturodiaz.com/gtn750/
 `GTN750.xpl` is a regular X-Plane plugin that serves the panel itself. It needs nothing else: no Python, no FlyWithLua.
 
 1. Close X-Plane.
-2. Download **GTN750-plugin-windows-&lt;version&gt;.zip** from the latest [release](https://github.com/Vespertulo/gtn750-xplane-windows/releases). To try a newer build than the latest release, download **GTN750-plugin-windows** from a successful run of the [X-Plane plugin workflow](https://github.com/Vespertulo/gtn750-xplane-windows/actions/workflows/plugin.yml) instead (open the run, then Artifacts at the bottom; you need to be signed in to GitHub, and a download is kept for 90 days).
+2. Download the plugin, either way:
+   - **Release:** **GTN750-plugin-windows-v&lt;version&gt;.zip** from the [Releases page](https://github.com/Vespertulo/gtn750-xplane-windows/releases), once a release is published.
+   - **Latest build:** open the newest successful run of the [X-Plane plugin workflow](https://github.com/Vespertulo/gtn750-xplane-windows/actions/workflows/plugin.yml) and download **GTN750-plugin-windows** under Artifacts at the bottom. You need to be signed in to GitHub, and each build is kept for 90 days.
 3. Unzip it and copy the **`GTN750`** folder into `X-Plane 12\Resources\plugins\`. You should end up with `X-Plane 12\Resources\plugins\GTN750\win_x64\GTN750.xpl`.
 4. If you used the old Python bridge, delete `GTNTraining.lua` from `X-Plane 12\Resources\plugins\FlyWithLua\Scripts\`; it is no longer needed.
 
-## Run with the plugin
+## Run
 
-1. Start X-Plane and load a flight in any aircraft with a GPS (the **Cessna 172 SP G1000** is the most tested).
+1. Start X-Plane and load a flight in any aircraft whose GPS X-Plane runs (the **Cessna 172 SP G1000** is the most tested).
 2. Open **Plugins → GTN 750 Panel → Show tablet addresses**. It lists the GTN 750, G5s and Radios addresses, such as `http://192.168.1.20:8750/`.
 3. Open the GTN address in Chrome on the Android tablet, and the G5s address on the phone. If Windows asks whether X-Plane may use the network, allow **private networks**.
 4. For a full screen, tap the full-screen key at the bottom of the GTN bezel (bottom right on the G5 page); tap it again to leave. Or in Chrome open the ⋮ menu → **Add to Home screen** and open the panel from that icon, which starts it full screen every time.
