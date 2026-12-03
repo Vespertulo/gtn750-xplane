@@ -207,8 +207,7 @@ const radios = [1, 2].map(n => {
     const flip = key('⇄', `Swap ${band.toUpperCase()} ${n} active and standby`, () => press('swap_'+radio, {[ak]:show(sk), [sk]:show(ak)}), 'flip');
     const note = document.createElement('span'); note.className = 'note';
     note.innerHTML = 'Ring: MHz<br>Center: kHz';
-    if (band === 'com') side.append(flip, note, knob(`COM ${n}`, band, tune));
-    else side.append(knob(`NAV ${n}`, band, tune), note, flip);
+    side.append(flip, note, knob(`${band.toUpperCase()} ${n}`, band, tune));
     el.querySelector(`[data-k="${sk}"]`).onclick = () =>
       has(sk) && openPad(`${band.toUpperCase()} ${n} standby`, band, v => set(action, v, sk));
   }
@@ -224,7 +223,8 @@ html(xpdr, `<div class="tag">TRANSPONDER</div>
     <span class="small" data-x="alt" style="text-align:right"></span></div>
   <div class="side"></div><div class="pad"></div>`);
 let entry = '', entryTimer;
-const modeKeys = MODES.map((m, i) => key(m, 'Transponder '+m, () => set('xpdrMode', i, 'xpdrMode')));
+// SBY, ON and ALT carry a green lamp like the audio keys; OFF keeps a hidden one so the labels line up.
+const modeKeys = MODES.map((m, i) => key((i ? '<span class="led"></span>' : '<span class="led" style="visibility:hidden"></span>')+m, 'Transponder '+m, () => set('xpdrMode', i, 'xpdrMode')));
 xpdr.querySelector('.modes').append(modeKeys[1], modeKeys[2], modeKeys[0], modeKeys[3]);
 xpdr.querySelector('.side').append(
   key('IDENT', 'Ident', () => press('ident', {xpdrIdent:1})),

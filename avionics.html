@@ -6,13 +6,13 @@ html,body{overflow:hidden;overscroll-behavior:none;height:100%}
 body{margin:0;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto;background:#0b0c0d;color:#e8e8e8;font:600 14px Panel,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;touch-action:manipulation}
 main{min-height:0;display:grid;gap:3px;padding:max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-right)) 0 max(3px,env(safe-area-inset-left));
-  grid-template-columns:minmax(0,1fr);grid-template-rows:1.05fr 1.35fr 1.35fr 1.3fr .85fr 1fr}
+  grid-template-columns:minmax(0,1fr);grid-template-rows:1.05fr 1.35fr 1.35fr .85fr 1.3fr 1fr}
 .col{display:contents}
 @media (orientation:landscape){
   main{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
   .col{display:grid;gap:3px;min-height:0}
   .col:first-child{grid-template-rows:1fr 1.3fr 1.3fr}
-  .col:last-child{grid-template-rows:1.4fr 1fr 1.1fr}
+  .col:last-child{grid-template-rows:1fr 1.4fr 1.1fr}
 }
 /* One radio: a faceplate with a display window and controls, sized from its own box. */
 .unit{position:relative;min-height:0;min-width:0;container-type:size;border:1px solid #3e4246;border-radius:6px;
@@ -120,8 +120,8 @@ dialog::backdrop{background:#0009}
     <section class="unit comnav" id="radio2" aria-label="COM 2 and NAV 2"></section>
   </div>
   <div class="col">
-    <section class="unit xpdr" id="xpdr" aria-label="Transponder"></section>
     <section class="unit dme" id="dme" aria-label="DME"></section>
+    <section class="unit xpdr" id="xpdr" aria-label="Transponder"></section>
     <section class="unit adf" id="adf" aria-label="ADF"></section>
   </div>
 </main>

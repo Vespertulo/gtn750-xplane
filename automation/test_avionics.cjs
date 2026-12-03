@@ -23,6 +23,14 @@ const {chromium} = require('playwright-core');
       const fits = await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth &&
         [...document.querySelectorAll('.unit')].every(u => { const r = u.getBoundingClientRect(); return r.bottom <= innerHeight && r.right <= innerWidth && u.scrollHeight <= u.clientHeight+1; }));
       assert(fits, 'Radio stack overflows at '+size.width+'x'+size.height);
+      // DME above the transponder; every COM and NAV knob sits right of its swap key.
+      const order = await page.evaluate(() => {
+        const box = id => document.getElementById(id).getBoundingClientRect();
+        const knobsRight = [...document.querySelectorAll('.comnav .controls')].every(c =>
+          c.querySelector('.knob').getBoundingClientRect().left > c.querySelector('.flip').getBoundingClientRect().right);
+        return {dmeFirst: box('dme').bottom <= box('xpdr').top, knobsRight};
+      });
+      assert.deepEqual(order, {dmeFirst:true, knobsRight:true}, 'Radio order at '+size.width+'x'+size.height);
     }
     await page.setViewportSize({width:800,height:1280});
     const s0 = await state();
@@ -52,6 +60,10 @@ const {chromium} = require('playwright-core');
     await until(s => s.xpdrCode === 4521, 'squawk 4521');
     await page.getByRole('button', {name:'Transponder SBY'}).click();
     await until(s => s.xpdrMode === 1, 'transponder standby');
+    // The active mode key lights its green lamp; the others stay dark.
+    await page.waitForFunction(() => document.querySelector('[aria-label="Transponder SBY"] .led') &&
+      getComputedStyle(document.querySelector('[aria-label="Transponder SBY"] .led')).backgroundColor === 'rgb(109, 255, 138)' &&
+      getComputedStyle(document.querySelector('[aria-label="Transponder ALT"] .led')).backgroundColor !== 'rgb(109, 255, 138)');
     await page.getByRole('button', {name:'Set VFR code 1200'}).click();
     await page.getByRole('button', {name:'Transponder ALT'}).click();
     await page.getByRole('button', {name:'Ident'}).click();
