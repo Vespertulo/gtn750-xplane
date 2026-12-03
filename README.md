@@ -16,6 +16,10 @@ Overview with screenshots of the original: https://arturodiaz.com/gtn750/
 - An **Android tablet** for the GTN, autopilot and engine monitor, and optionally a phone for the two G5s, on the same Wi-Fi as the PC. Chrome on Android works; so does any modern browser, including one on the PC itself, or an iPad and iPhone as in the original.
 - Optional: current navigation data in X-Plane (for example a Navigraph subscription installed with their FMS Data Manager). Without it you get the older cycle that ships with X-Plane.
 
+## New: native X-Plane plugin (no Python, no FlyWithLua)
+
+The panel can now also run as a regular X-Plane 12.1+ plugin, `GTN750.xpl`, which replaces `server.py` and the FlyWithLua script. Copy the `GTN750` folder from the **X-Plane plugin** workflow's download into `X-Plane 12\Resources\plugins\` and use **Plugins > GTN 750 Panel > Show tablet addresses**. See [plugin/README.md](plugin/README.md). The Python bridge below still works and is still what demo mode uses.
+
 ## Install
 
 1. Get the code:

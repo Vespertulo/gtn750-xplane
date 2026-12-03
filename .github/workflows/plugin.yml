@@ -1,0 +1,39 @@
+name: X-Plane plugin
+
+on:
+  push:
+    paths: ["plugin/**", "*.py", "*.js", "*.html", "*.css", ".github/workflows/plugin.yml"]
+  pull_request:
+    paths: ["plugin/**", "*.py", "*.js", "*.html", "*.css", ".github/workflows/plugin.yml"]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build GTN750.xpl
+        run: |
+          cmake -S plugin -B build -A x64
+          cmake --build build --config Release
+      - name: Package
+        shell: bash
+        run: plugin/package.sh build/Release/GTN750.xpl dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GTN750-plugin-windows
+          path: dist/
+
+  compare-with-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the desktop test server
+        run: |
+          cmake -S plugin -B build -DGTN750_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j4 --target gtn750_test_server
+      - name: Compare with server.py
+        run: python plugin/tests/compare_with_python.py build/gtn750_test_server
