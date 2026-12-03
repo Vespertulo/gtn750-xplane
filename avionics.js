@@ -359,7 +359,7 @@ function render() {
 }
 
 connection.onclick = () => {
-  $('#helpStatus').textContent = !state ? 'Waiting for data from the panel bridge.'
+  $('#helpStatus').textContent = !state ? 'Waiting for data from X-Plane.'
     : state.paired && !readOnly ? 'Controls are enabled. Source: X-Plane.'
     : 'Read only. Set require_key=0 in the plugin settings.txt, or pair this device, to change the radios.';
   $('#help').showModal();

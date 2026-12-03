@@ -3,7 +3,7 @@ const paired = !!panelPairing.key();
 if (!paired) {
   const banner = document.createElement('p');
   banner.id = 'unpaired'; banner.setAttribute('role', 'status');
-  banner.textContent = 'Read only · this device is not paired. The bridge was started with --require-key: on the Mac open http://127.0.0.1:8750/pair and open the address it shows on this device.';
+  banner.textContent = 'Read only · this device is not paired. Pairing is on (require_key=1 in the plugin settings): on the PC open http://localhost:8750/pair and open the address it shows on this device.';
   document.body.append(banner);
 }
 let aircraft, sending = false, selectedRadio;
@@ -134,7 +134,7 @@ function displayCockpit() {
     b.disabled = !aircraft || !paired || sending;
   }
   syncRadioPage();stripLabels();
-  document.getElementById('coupling').textContent = !aircraft ? 'X-Plane offline' : paired ? 'X-Plane · onboard navigation source' : 'Read only · pair from the Mac';
+  document.getElementById('coupling').textContent = !aircraft ? 'X-Plane offline' : paired ? 'X-Plane · onboard navigation source' : 'Read only · pair from the PC';
 }
 
 async function refreshCockpit() {
@@ -168,7 +168,7 @@ async function operate(fn) {
   const msg = document.getElementById('feedback');
   // Say why nothing happened instead of ignoring the touch.
   if (!aircraft || !paired) {
-    msg.textContent = !aircraft ? 'X-Plane is offline.' : 'Read only: this device is not paired. Open the pairing link from the Mac (http://127.0.0.1:8750/pair) on this device.';
+    msg.textContent = !aircraft ? 'X-Plane is offline.' : 'Read only: this device is not paired. Open the pairing link from the PC (http://localhost:8750/pair) on this device.';
     return;
   }
   sending = true;
@@ -547,7 +547,7 @@ for(const button of document.querySelectorAll('[data-target]')){
     el('apUnits').textContent=ref.unit;
     el('apDown').textContent='−'+ref.step;el('apUp').textContent='+'+ref.step;
     el('apSign').disabled=ref.min>=0;
-    el('apError').textContent=!paired?'Pair the iPad to set this value.':!aircraft?'X-Plane offline':'';
+    el('apError').textContent=!paired?'Pair this tablet to set this value.':!aircraft?'X-Plane offline':'';
     openControls('apEditor');apValue.focus();apValue.select();initialNumberSelected=true;
   };
 }
