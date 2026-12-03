@@ -29,8 +29,8 @@ function tape(c,x,value,step,scale,speeds){
     for (const [low,high,color,offset] of [
       [speeds.Vs1,speeds.Vno,'#44cb63',54],[speeds.Vno,speeds.Vne,'#ffd542',54],
       [speeds.Vso,speeds.Vfe,white,58]
-    ]) box(c,x+offset,y(high),3,y(low)-y(high),color);
-    box(c,x+45,y(speeds.Vne)-2,15,4,'#ff393d');
+    ]) if (low>0 && high>low) box(c,x+offset,y(high),3,y(low)-y(high),color);
+    if (speeds.Vne>0) box(c,x+45,y(speeds.Vne)-2,15,4,'#ff393d');
   }
   // Readout with rolling low-order digits, as on the instrument.
   const shown=Math.max(left?0:-9999,value);
@@ -138,6 +138,7 @@ function attitude(s,id='att'){
   for(const x of [77,246])line(c,x,132,x+32,132,'#ffd321',4);
   tape(c,0,s.speed,10,2.8,s.speeds);
   if(s.speeds) for(const [key,mark] of [['Vr','R'],['Vx','X'],['Vg','G'],['Vy','Y']]){
+    if(!(s.speeds[key]>0))continue;
     const y=132-(s.speeds[key]-s.speed)*2.8;
     if(y<37 || y>208)continue;
     box(c,61,y-6,12,12,'#0b0d0f');label(c,mark,67,y,11,cyan);

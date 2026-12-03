@@ -21,7 +21,7 @@ To fly with X-Plane instead, install the plugin as described below.
 
 ## What you need
 
-- A **Windows** PC running **X-Plane 12.1 or later** with the Laminar **Cessna 172 SP G1000**. The panel drives that aircraft's GPS and autopilot and refuses others.
+- A **Windows** PC running **X-Plane 12.1 or later**. Any aircraft whose GPS X-Plane runs itself works: the default G1000 aircraft, the steam-gauge ones with a GNS 430/530, and FMS aircraft. Add-ons with their own avionics (a third-party GTN or G1000) may not take the flight plan. The Laminar Cessna 172 SP G1000 is the most tested.
 - An **Android tablet** for the GTN, autopilot and engine monitor, and optionally a phone for the two G5s, on the same Wi-Fi as the PC. Chrome on Android works; so does any modern browser, including one on the PC itself, or an iPad and iPhone as in the original.
 - Optional: current navigation data in X-Plane (for example a Navigraph subscription installed with their FMS Data Manager). Without it you get the older cycle that ships with X-Plane.
 
@@ -38,7 +38,7 @@ With the plugin, that is all. The Python bridge (the fallback, and demo mode) al
 
 ## Run with the plugin
 
-1. Start X-Plane and load a flight in the **Cessna 172 SP G1000**.
+1. Start X-Plane and load a flight in any aircraft with a GPS (the **Cessna 172 SP G1000** is the most tested).
 2. Open **Plugins → GTN 750 Panel → Show tablet addresses**. It lists the GTN 750, G5s and Radios addresses, such as `http://192.168.1.20:8750/`.
 3. Open the GTN address in Chrome on the Android tablet, and the G5s address on the phone. If Windows asks whether X-Plane may use the network, allow **private networks**.
 4. For a full screen, tap the full-screen key at the bottom of the GTN bezel (bottom right on the G5 page); tap it again to leave. Or in Chrome open the ⋮ menu → **Add to Home screen** and open the panel from that icon, which starts it full screen every time.
@@ -64,7 +64,7 @@ The original way to run the panel, and what demo mode uses. Use it if the plugin
    ```
    X-Plane's built-in web API, which the bridge uses, is on by default and listens on port 8086 on the PC only. If you turned it off, turn it back on in X-Plane's Network settings.
 3. Remove the `GTN750` plugin folder from `X-Plane 12\Resources\plugins\` if you installed it, since both use port 8750.
-4. Start X-Plane and load a flight in the **Cessna 172 SP G1000**. If X-Plane was already running when you copied the script, reload FlyWithLua's scripts from its menu.
+4. Start X-Plane and load a flight in any aircraft with a GPS. If X-Plane was already running when you copied the script, reload FlyWithLua's scripts from its menu.
 5. Start the bridge from the repository folder, passing your X-Plane folder:
    ```powershell
    python -X utf8 server.py "C:\X-Plane 12"
@@ -148,7 +148,7 @@ The panel reads the same data X-Plane uses: `Custom Data` in the X-Plane folder 
 - **"python is not recognized"** (bridge and demo): Python is not on the PATH. Run the python.org installer again, choose Modify, and tick "Add Python to environment variables", or use `py` instead of `python`.
 - **Chrome's address bar stays on screen**: tap the full-screen key on the panel, or add the panel to the home screen (⋮ → Add to Home screen) and open it from that icon. If the bars come back after switching panels, tap "Tap to return to full screen".
 - **"X-Plane offline" or dashes everywhere**: no flight is loaded. With the bridge, also check that X-Plane's web API is on in its Network settings.
-- **Loading a procedure or flight plan change fails**: the aircraft is not the Laminar C172 G1000. With the bridge, also check that `GTNTraining.lua` is loaded (FlyWithLua's menu) and that `Output\GTNTraining` exists in the X-Plane folder.
+- **Loading a procedure or flight plan change fails**: the aircraft has no GPS that X-Plane runs (some add-ons replace it with their own). With the bridge, also check that `GTNTraining.lua` is loaded (FlyWithLua's menu) and that `Output\GTNTraining` exists in the X-Plane folder.
 - **A UnicodeDecodeError when the bridge reads X-Plane's data**: start it with `python -X utf8`, as above.
 - **Keys do nothing and a "read only" banner shows**: pairing is on (`require_key=1` in the plugin's `settings.txt`, or `--require-key` for the bridge); pair the device as described above.
 
@@ -179,4 +179,4 @@ Working notes from the build are in [docs/NOTES.md](docs/NOTES.md).
 
 ## Limits
 
-Only the Laminar C172 G1000 is supported for now. Traffic, weather, charts, obstacles and terrain alerting are not simulated. Pilot-defined holds are approximated with waypoints, and curved (RF) legs are drawn but were not flight-tested.
+The panel works with any aircraft that uses X-Plane's own GPS; it was developed on the Laminar C172 G1000. On other aircraft the G5 shows speed arcs from the aircraft's Plane Maker limits but no Vr/Vx/Vy bugs, and buttons the aircraft lacks (for example VNAV on a GNS 430) report an error instead of acting. Traffic, weather, charts, obstacles and terrain alerting are not simulated. Pilot-defined holds are approximated with waypoints, and curved (RF) legs are drawn but were not flight-tested.

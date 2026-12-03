@@ -73,6 +73,24 @@ def local_addresses():
     return found or [socket.gethostname()]
 
 
+# OBS / SUSP: G1000 PFD softkey 5, then the GNS 430/530 OBS key (the default steam-gauge aircraft).
+OBS_KEYS = ("sim/GPS/g1000n1_softkey5", "sim/GPS/g430n1_obs")
+
+
+def press_any(commands, changed, polls, delay):
+    """Press each command in turn until changed() sees the aircraft react; skip commands X-Plane lacks."""
+    for name in commands:
+        try:
+            cockpit.command(name)
+        except KeyError:
+            continue
+        for _ in range(polls):
+            time.sleep(delay)
+            if changed():
+                return True
+    return False
+
+
 class RouteConflict(Exception):
     pass
 
@@ -190,27 +208,17 @@ class Handler(BaseHTTPRequestHandler):
                     live=cockpit.state()
                     if live["CDI"]!=2 or not live["gpsFix"] or value!=live["seq"]:
                         raise RouteConflict("Check GPS source and active leg")
-                    # The normal C172 G1000 PFD maps OBS and SUSP to softkey 5.
-                    cockpit.command("sim/GPS/g1000n1_softkey5")
                     ref=cockpit.ids("datarefs",[cockpit.REFS["seq"]])[cockpit.REFS["seq"]]
-                    for _ in range(10):
-                        time.sleep(.1)
-                        if cockpit.api(f"datarefs/{ref}/value")!=value: break
-                    else:
-                        raise RouteConflict("Check OBS or SUSP on the G1000 PFD")
+                    if not press_any(OBS_KEYS,lambda:cockpit.api(f"datarefs/{ref}/value")!=value,10,.1):
+                        raise RouteConflict("Check OBS or SUSP on the aircraft GPS")
                 elif action == "missed-approach":
                     live = cockpit.state()
                     current = (self.server.install / "Output/GTNTraining/transition.txt").read_text().splitlines()
                     mapfix = procedure(self.server.install,current[3],current[4])["mapFix"] if len(current)>4 and current[4] else ""
                     if not mapfix or live["gpsFix"] != mapfix or live["seq"] != 2 or live["CDI"] != 2:
                         return self.send_error(409, "GPS must be suspended at the missed approach point")
-                    cockpit.command("sim/GPS/g1000n1_softkey5")
-                    for _ in range(10):
-                        time.sleep(.15)
-                        if cockpit.state()["seq"] != 2:
-                            break
-                    else:
-                        return self.send_error(409, "Check SUSP on the G1000 PFD")
+                    if not press_any(OBS_KEYS, lambda: cockpit.state()["seq"] != 2, 10, .15):
+                        return self.send_error(409, "Check SUSP on the aircraft GPS")
                 elif action in ("transfer_com1", "transfer_nav1"):
                     radio = action.split("_")[1]
                     cockpit.control(radio + "_standby_khz", value)
@@ -220,14 +228,12 @@ class Handler(BaseHTTPRequestHandler):
                         status=cockpit.ids("datarefs",[cockpit.REFS["VNAV"]])[cockpit.REFS["VNAV"]]
                         path=f"datarefs/{status}/value"
                         old=cockpit.api(path)
-                        cockpit.control(action,value)
-                        for _ in range(10):
-                            time.sleep(.1)
-                            new=cockpit.api(path)
-                            if bool(old)!=bool(new):break
-                        self.log_message("G1000 VNV: %s -> %s",old,new)
+                        # G1000 MFD VNV key first, then the generic autopilot VNAV (GNS 530 / FMS aircraft).
+                        press_any(("sim/GPS/g1000n3_vnv","sim/autopilot/vnav"),lambda:bool(old)!=bool(cockpit.api(path)),10,.1)
+                        new=cockpit.api(path)
+                        self.log_message("VNAV: %s -> %s",old,new)
                         if old==new==0:
-                            raise RouteConflict("VNAV did not arm. Check the active VNV profile on the G1000.")
+                            raise RouteConflict("VNAV did not arm. Check the aircraft's VNAV profile.")
                     else:
                         cockpit.control(action, value)
         except RouteConflict as e:

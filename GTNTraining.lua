@@ -1,4 +1,4 @@
--- Database-selected practice approach on the pilot's built-in C172 G1000 GPS.
+-- Database-selected practice approach on the pilot's built-in aircraft GPS (G1000, GNS 430/530 or FMS).
 local ffi = require("ffi")
 ffi.cdef[[
 void XPLMLoadFMSFlightPlan(int device, const char *buffer, unsigned int length);
@@ -161,7 +161,6 @@ local function route_action(op,seg,index,id,a,b)
     save("direct.txt",next_marker)
 end
 local function apply(action,airport,proc,runway,transition,faf,first,target,lat,lon)
-    assert(AIRCRAFT_FILENAME == "Cessna_172SP_G1000.acf", "Select the Laminar C172 G1000")
     if action=="route" then return route_action(airport,proc,runway,transition,faf,first) end
     local old = snapshot()
     local count = tonumber(field(old,"NUMENR"))
@@ -209,7 +208,7 @@ local function apply(action,airport,proc,runway,transition,faf,first,target,lat,
             if count==0 then
                 for i=X.XPLMCountFMSFlightPlanEntries(0)-1,0,-1 do X.XPLMClearFMSFlightPlanEntry(0,i) end
             end
-            error("Aircraft GPS rejected the approach")
+            error("Aircraft GPS rejected the approach. Check that the aircraft has a built-in GPS.")
         end
         if keep and waypoint(0,enroute)==live_id then
             if current_direct():match("^([^\t]+)")==live_id then X.XPLMSetDirectToFMSFlightPlanEntry(0,enroute)
