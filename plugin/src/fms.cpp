@@ -206,7 +206,8 @@ void route_action(const std::string& op, const std::string& seg_s, const std::st
 void apply(const std::vector<std::string>& args, const std::string& expected, const std::string& next_plan) {
     auto arg = [&](size_t i) { return i < args.size() ? args[i] : std::string(); };
     std::string action = arg(0);
-    require(xp::aircraft_file() == "Cessna_172SP_G1000.acf", "Select the Laminar C172 G1000");
+    // Any aircraft whose GPS X-Plane runs itself (G1000, GNS 430/530, the default FMS) answers these calls. plan_text()
+    // refuses an aircraft without one, and a GPS that won't take the approach is rolled back below.
     if (action == "route") return route_action(arg(1), arg(2), arg(3), arg(4), arg(5), arg(6), expected, next_plan);
     std::string airport = arg(1), proc = arg(2), runway = arg(3), transition = arg(4), faf = arg(5), first = arg(6), target = arg(7);
     std::string old = plan_text();
@@ -266,7 +267,7 @@ void apply(const std::vector<std::string>& args, const std::string& expected, co
             load(old);
             if (count0 == 0)
                 for (int i = count(PRIMARY) - 1; i >= 0; --i) XPLMClearFMSFlightPlanEntry(PRIMARY, i);
-            throw Conflict("Aircraft GPS rejected the approach");
+            throw Conflict("Aircraft GPS rejected the approach. Check that the aircraft has a built-in GPS.");
         }
         if (keep && waypoint(PRIMARY, enroute) == live) {
             std::string direct = current_direct();

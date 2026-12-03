@@ -227,7 +227,17 @@ def g5_speeds():
         "Aircraft/Laminar Research/Cessna 172 SP/Cessna_172SP.acf",
     ):
         return dict(Vr=55, Vx=62, Vg=68, Vy=74, Vso=40, Vs1=48, Vfe=85, Vno=129, Vne=163)
-    return None
+    # Any other aircraft: the speed arcs from its Plane Maker limits (KIAS). No takeoff/climb bugs.
+    names = {key: "sim/aircraft/view/" + ref for key, ref in
+             (("Vso", "acf_Vso"), ("Vs1", "acf_Vs"), ("Vfe", "acf_Vfe"), ("Vno", "acf_Vno"), ("Vne", "acf_Vne"))}
+    found = ids("datarefs", names.values())
+    speeds = {}
+    for key, name in names.items():
+        if name in found:
+            value = api(f"datarefs/{found[name]}/value")
+            if isinstance(value, (int, float)) and value > 0:
+                speeds[key] = round(value)
+    return speeds if "Vne" in speeds else None
 
 
 class Feed:

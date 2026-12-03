@@ -353,7 +353,15 @@ json g5_speeds() {
     // Laminar C172 Pilot Operating Manual, Operational Speeds, p. 50.
     if (path == "Aircraft/Laminar Research/Cessna 172 SP/Cessna_172SP_G1000.acf" || path == "Aircraft/Laminar Research/Cessna 172 SP/Cessna_172SP.acf")
         return json{{"Vr", 55}, {"Vx", 62}, {"Vg", 68}, {"Vy", 74}, {"Vso", 40}, {"Vs1", 48}, {"Vfe", 85}, {"Vno", 129}, {"Vne", 163}};
-    return nullptr;
+    // Any other aircraft: the speed arcs from its Plane Maker limits (KIAS). No takeoff/climb bugs.
+    json speeds = json::object();
+    for (auto [key, name] : {std::pair{"Vso", "acf_Vso"}, {"Vs1", "acf_Vs"}, {"Vfe", "acf_Vfe"}, {"Vno", "acf_Vno"}, {"Vne", "acf_Vne"}}) {
+        std::string ref = std::string("sim/aircraft/view/") + name;
+        if (!xp::has(ref)) continue;
+        double v = xp::number(ref);
+        if (v > 0) speeds[key] = (long long)std::lround(v);
+    }
+    return speeds.contains("Vne") ? speeds : json(nullptr);
 }
 
 Pairs radio_names() {

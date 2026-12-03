@@ -35,6 +35,26 @@ void log(const std::string& message) {
 
 std::string dumps(const json& j) { return j.dump(-1, ' ', true, json::error_handler_t::replace); }
 
+// Laminar's avionics each have their own buttons for the same function. Press the candidates in turn
+// until changed() sees the aircraft react; a command this X-Plane lacks is skipped.
+bool press_any(std::initializer_list<const char*> commands, const std::function<bool()>& changed, int polls, int ms) {
+    for (const char* name : commands) {
+        try {
+            cockpit::command(name);
+        } catch (const Unavailable&) {
+            continue;
+        }
+        for (int i = 0; i < polls; ++i) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+            if (changed()) return true;
+        }
+    }
+    return false;
+}
+
+// OBS / SUSP: G1000 PFD softkey 5, then the GNS 430/530 OBS key (the default steam-gauge aircraft).
+const std::initializer_list<const char*> OBS_KEYS = {"sim/GPS/g1000n1_softkey5", "sim/GPS/g430n1_obs"};
+
 // The reason phrase goes on the HTTP status line; keep it printable ASCII.
 std::string reason_text(const std::string& s) {
     std::string out;
@@ -488,14 +508,9 @@ void PanelServer::routes() {
                 if (field_number(live, "CDI") != 2 || live.value("gpsFix", "").empty() || !value.is_number() ||
                     value.get<double>() != field_number(live, "seq"))
                     throw Conflict("Check GPS source and active leg");
-                // The normal C172 G1000 PFD maps OBS and SUSP to softkey 5.
-                cockpit::command("sim/GPS/g1000n1_softkey5");
-                bool changed = false;
-                for (int i = 0; i < 10 && !changed; ++i) {
-                    std::this_thread::sleep_for(std::chrono::milliseconds(100));
-                    changed = cockpit::read("seq") != value.get<double>();
-                }
-                if (!changed) throw Conflict("Check OBS or SUSP on the G1000 PFD");
+                double seq = value.get<double>();
+                if (!press_any(OBS_KEYS, [seq] { return cockpit::read("seq") != seq; }, 10, 100))
+                    throw Conflict("Check OBS or SUSP on the aircraft GPS");
             } else if (action == "missed-approach") {
                 json live = cockpit::state();
                 auto snap = fms::snapshot();
@@ -505,27 +520,19 @@ void PanelServer::routes() {
                 if (current.size() > 4 && !current[4].empty()) mapfix = nav_.procedure(current[3], current[4])["mapFix"].get<std::string>();
                 if (mapfix.empty() || live.value("gpsFix", "") != mapfix || field_number(live, "seq") != 2 || field_number(live, "CDI") != 2)
                     return send_error(res, 409, "GPS must be suspended at the missed approach point");
-                cockpit::command("sim/GPS/g1000n1_softkey5");
-                bool changed = false;
-                for (int i = 0; i < 10 && !changed; ++i) {
-                    std::this_thread::sleep_for(std::chrono::milliseconds(150));
-                    changed = field_number(cockpit::state(), "seq") != 2;
-                }
-                if (!changed) return send_error(res, 409, "Check SUSP on the G1000 PFD");
+                if (!press_any(OBS_KEYS, [] { return field_number(cockpit::state(), "seq") != 2; }, 10, 150))
+                    return send_error(res, 409, "Check SUSP on the aircraft GPS");
             } else if (action == "transfer_com1" || action == "transfer_nav1") {
                 std::string radio = action.substr(9);
                 cockpit::control(radio + "_standby_khz", value);
                 cockpit::control("swap_" + radio, nullptr);
             } else if (action == "VNAV") {
-                double old = cockpit::read("VNAV"), now = old;
-                cockpit::control(action, value);
-                for (int i = 0; i < 10; ++i) {
-                    std::this_thread::sleep_for(std::chrono::milliseconds(100));
-                    now = cockpit::read("VNAV");
-                    if ((old != 0) != (now != 0)) break;
-                }
-                log(fmt("G1000 VNV: %g -> %g", old, now));
-                if (old == 0 && now == 0) throw Conflict("VNAV did not arm. Check the active VNV profile on the G1000.");
+                double old = cockpit::read("VNAV");
+                // G1000 MFD VNV key first, then the generic autopilot VNAV (GNS 530 / FMS aircraft).
+                press_any({"sim/GPS/g1000n3_vnv", "sim/autopilot/vnav"}, [old] { return (old != 0) != (cockpit::read("VNAV") != 0); }, 10, 100);
+                double now = cockpit::read("VNAV");
+                log(fmt("VNAV: %g -> %g", old, now));
+                if (old == 0 && now == 0) throw Conflict("VNAV did not arm. Check the aircraft's VNAV profile.");
             } else {
                 cockpit::control(action, value);
             }
