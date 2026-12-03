@@ -4,9 +4,17 @@ A web panel for instrument practice at home: a GTN 750-style navigator on a tabl
 
 > **This fork runs on Windows and is used with an Android tablet.** It is based on [arturodz/gtn750-xplane](https://github.com/arturodz/gtn750-xplane) by Arturo Díaz, which was written for a **Mac** with an **iPad** and an iPhone. All the panel itself is his work; this fork replaces the original Python bridge with a native Windows plugin for X-Plane, opens it to any aircraft with an X-Plane GPS, and adds a radio stack page and what it takes to use the panel from Chrome on an Android tablet or phone. On a Mac, use the original project.
 
-Overview with screenshots of the original: https://arturodiaz.com/gtn750/
-
 **Unofficial.** A personal training aid for home simulator use, built for my own IFR training. It is not affiliated with, endorsed by or derived from the software of Garmin Ltd. or J.P. Instruments. GTN, GFC and G5 are Garmin trademarks and EDM is a J.P. Instruments trademark. Not for real-world navigation.
+
+## Screenshots
+
+![GTN 750 map with the GFC 500 and engine monitor on a landscape tablet](docs/screenshots/gtn-tablet-landscape.webp)
+
+| GTN 750, portrait tablet | G5s, phone | Radio stack, landscape tablet |
+|---|---|---|
+| <img src="docs/screenshots/gtn-tablet-portrait.webp" alt="GTN 750 with the GFC 500 and engine monitor underneath, portrait tablet" width="260"> | <img src="docs/screenshots/g5-phone.webp" alt="G5 attitude and HSI on a phone" width="160"> | <img src="docs/screenshots/radios-tablet-landscape.webp" alt="Radio stack: audio panel, COM/NAV, DME, transponder and ADF" width="400"> |
+
+Taken from version 0.1.0 with the plugin's test server (a parked C172 near David, Panama, without X-Plane), so speed and most engine values read zero or dashes.
 
 ## Quick start
 
