@@ -1,4 +1,4 @@
-// Radio stack: audio panel, two COM/NAV radios, transponder, DME and ADF, live from X-Plane (or the demo).
+// Radio stack: audio panel, two COM/NAV radios, transponder, DME and ADF, live from X-Plane.
 'use strict';
 const $ = (sel, root=document) => root.querySelector(sel);
 const html = (el, markup) => { el.innerHTML = markup; return el; };
@@ -91,8 +91,7 @@ async function poll() {
       if (requested >= lastWrite) {
         state = s; updated = performance.now();
         if (s.paired && !readOnly) connection.classList.remove('hint');
-        const source = s.demo ? 'Demo' : 'X-Plane';
-        connection.textContent = (s.paired && !readOnly ? 'Controls enabled · ' : 'Read only · ') + source;
+        connection.textContent = (s.paired && !readOnly ? 'Controls enabled · ' : 'Read only · ') + 'X-Plane';
       }
     } catch {}
     render();
@@ -358,8 +357,8 @@ function render() {
 
 connection.onclick = () => {
   $('#helpStatus').textContent = !state ? 'Waiting for data from the panel bridge.'
-    : state.paired && !readOnly ? `Controls are enabled. Source: ${state.demo ? 'demo flight (no X-Plane)' : 'X-Plane'}.`
-    : 'Read only. Start the bridge without --require-key, or pair this device, to change the radios.';
+    : state.paired && !readOnly ? 'Controls are enabled. Source: X-Plane.'
+    : 'Read only. Set require_key=0 in the plugin settings.txt, or pair this device, to change the radios.';
   $('#help').showModal();
 };
 setInterval(() => { if (state && adfView !== 'frq') render(); }, 1000);

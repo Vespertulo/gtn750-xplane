@@ -35,4 +35,4 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" "GTN750-plugin-windows-$GITHUB_REF_NAME.zip" \
             --repo "$GITHUB_REPOSITORY" --draft --prerelease --title "GTN 750 Panel $GITHUB_REF_NAME" \
-            --notes "Windows plugin for X-Plane 12.1+. Unzip and copy the GTN750 folder into X-Plane 12\\Resources\\plugins\\, then follow GTN750\\README.txt. Demo mode without X-Plane: download the source code and run run-demo.bat."
+            --notes "Windows plugin for X-Plane 12.1+. Unzip and copy the GTN750 folder into X-Plane 12\\Resources\\plugins\\, then follow GTN750\\README.txt."

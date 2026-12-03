@@ -253,8 +253,7 @@ async function poll(){
       if(requested<lastWrite)return setTimeout(poll,0);
       last=s;updated=performance.now();sampleTurnRate(s);
       if(s.paired)connection.classList.remove('hint');
-      const source=s.demo?'Demo':'X-Plane';
-      connection.textContent=s.paired?'Controles habilitados · '+source:'Solo lectura · '+source;
+      connection.textContent=s.paired?'Controles habilitados · X-Plane':'Solo lectura · X-Plane';
     }catch{}
     refresh();
   }
