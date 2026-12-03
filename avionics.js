@@ -238,6 +238,9 @@ for (const d of '01234567') xpdr.querySelector('.pad').append(key(d, 'Digit '+d,
 }));
 xpdr.querySelector('.pad').append(key('CLR', 'Delete digit', () => { entry = entry.slice(0, -1); render(); }));
 
+// Green lamp on keys that select a state (lit while aria-pressed); a hidden one keeps neighbouring labels level.
+const LED = '<span class="led"></span>', NO_LED = '<span class="led" style="visibility:hidden"></span>';
+
 // ---- DME (a stand-alone indicator slaved to NAV 1 or NAV 2)
 const prefs = (() => { try { return JSON.parse(localStorage.getItem('avionicsPrefs')) || {}; } catch { return {}; } })();
 const savePrefs = () => { try { localStorage.setItem('avionicsPrefs', JSON.stringify(prefs)); } catch {} };
@@ -251,10 +254,10 @@ html(dme, `<div class="tag">DME</div><div></div>
   </div>
   <div class="switches"><div class="seg" data-seg="src"></div><div class="seg" data-seg="view"></div></div>`);
 const dmeKeys = {
-  1: key('N1', 'DME from NAV 1', () => { prefs.dmeSource = 1; savePrefs(); render(); }),
-  2: key('N2', 'DME from NAV 2', () => { prefs.dmeSource = 2; savePrefs(); render(); }),
-  freq: key('FREQ', 'Show distance and frequency', () => { prefs.dmeView = 'freq'; savePrefs(); render(); }),
-  gst: key('GS/T', 'Show distance, ground speed and time', () => { prefs.dmeView = 'gst'; savePrefs(); render(); }),
+  1: key(LED+'N1', 'DME from NAV 1', () => { prefs.dmeSource = 1; savePrefs(); render(); }),
+  2: key(LED+'N2', 'DME from NAV 2', () => { prefs.dmeSource = 2; savePrefs(); render(); }),
+  freq: key(LED+'FREQ', 'Show distance and frequency', () => { prefs.dmeView = 'freq'; savePrefs(); render(); }),
+  gst: key(LED+'GS/T', 'Show distance, ground speed and time', () => { prefs.dmeView = 'gst'; savePrefs(); render(); }),
 };
 dme.querySelector('[data-seg="src"]').append(dmeKeys[1], dmeKeys[2]);
 dme.querySelector('[data-seg="view"]').append(dmeKeys.freq, dmeKeys.gst);
@@ -268,15 +271,15 @@ html(adf, `<div class="tag">ADF</div>
     <span class="small dim" data-a="label"></span><button class="stby digits" data-a="right" aria-label="ADF standby, tap to type"></button></div>
   <div class="keys"></div>`);
 const adfKeys = {
-  power: key('ON/OFF', 'ADF power', () => set('adfMode', show('adfMode') ? 0 : 2, 'adfMode')),
-  adf: key('ADF', 'ADF or antenna mode', () => set('adfMode', show('adfMode') === 2 ? 1 : 2, 'adfMode')),
-  bfo: key('BFO', 'Beat frequency oscillator', () => set('adfMode', show('adfMode') === 3 ? 2 : 3, 'adfMode')),
-  frq: key('FRQ ⇄', 'Swap ADF active and standby', () => {
+  power: key(LED+'ON/OFF', 'ADF power', () => set('adfMode', show('adfMode') ? 0 : 2, 'adfMode')),
+  adf: key(LED+'ADF', 'ADF or antenna mode', () => set('adfMode', show('adfMode') === 2 ? 1 : 2, 'adfMode')),
+  bfo: key(LED+'BFO', 'Beat frequency oscillator', () => set('adfMode', show('adfMode') === 3 ? 2 : 3, 'adfMode')),
+  frq: key(NO_LED+'FRQ ⇄', 'Swap ADF active and standby', () => {
     if (adfView !== 'frq') { adfView = 'frq'; render(); return; }
     press('swap_adf1', {adfActive:show('adfStandby'), adfStandby:show('adfActive')});
   }),
-  flt: key('FLT/ET', 'Show flight or elapsed time', () => { adfView = adfView === 'flt' ? 'et' : 'flt'; render(); }),
-  rst: key('SET/RST', 'Restart elapsed timer', () => { etStart = Date.now(); adfView = 'et'; render(); }),
+  flt: key(NO_LED+'FLT/ET', 'Show flight or elapsed time', () => { adfView = adfView === 'flt' ? 'et' : 'flt'; render(); }),
+  rst: key(NO_LED+'SET/RST', 'Restart elapsed timer', () => { etStart = Date.now(); adfView = 'et'; render(); }),
 };
 adf.querySelector('.keys').append(...Object.values(adfKeys));
 const adfTune = (big, dir) => {

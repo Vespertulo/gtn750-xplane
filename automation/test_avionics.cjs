@@ -82,6 +82,12 @@ const {chromium} = require('playwright-core');
     await page.getByRole('button', {name:'DME from NAV 1'}).click();
     await page.getByRole('button', {name:'Show distance, ground speed and time'}).click();
     assert.match(await page.locator('[data-d="nm"]').innerText(), /^\d+\.\d$/);
+    // DME and ADF selector keys light their green lamp only for the active choice.
+    const lit = await page.evaluate(() => Object.fromEntries(['DME from NAV 1','DME from NAV 2','Show distance and frequency',
+      'Show distance, ground speed and time','ADF power','Beat frequency oscillator'].map(name =>
+      [name, getComputedStyle(document.querySelector(`[aria-label="${name}"] .led`)).backgroundColor === 'rgb(109, 255, 138)'])));
+    assert.deepEqual(lit, {'DME from NAV 1':true,'DME from NAV 2':false,'Show distance and frequency':false,
+      'Show distance, ground speed and time':true,'ADF power':true,'Beat frequency oscillator':false});
     // Swap COM 1 back.
     await page.getByRole('button', {name:'Swap COM 1 active and standby'}).click();
     assert.deepEqual(errors, []);
