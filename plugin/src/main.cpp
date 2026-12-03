@@ -82,7 +82,7 @@ void build_window_lines() {
         return;
     }
     int port = server->config().port;
-    window_lines.push_back("GTN 750 panel is running. On a tablet or phone on the same Wi-Fi, open:");
+    window_lines.push_back(std::string("GTN 750 panel ") + GTN750_VERSION + " is running. On a tablet or phone on the same Wi-Fi, open:");
     window_lines.push_back("");
     for (auto& a : local_addresses()) {
         window_lines.push_back(fmt("   GTN 750:   http://%s:%d/", a.c_str(), port));
@@ -208,7 +208,7 @@ PLUGIN_API int XPluginEnable() {
     XPLMScheduleFlightLoop(loop_id, -1.0f, 1);
     server = std::make_unique<PanelServer>(config);
     if (server->start()) {
-        log("Panel running on port " + std::to_string(config.port) + ". Web files: " + u8string(config.web));
+        log(std::string("Version ") + GTN750_VERSION + ". Panel running on port " + std::to_string(config.port) + ". Web files: " + u8string(config.web));
         for (auto& a : local_addresses())
             log(fmt("  GTN 750: http://%s:%d/   G5s: http://%s:%d/g5   Radios: http://%s:%d/avionics", a.c_str(), config.port, a.c_str(),
                     config.port, a.c_str(), config.port));
