@@ -61,6 +61,8 @@ The bridge then uses a small bundled sample database (David, Panama, a few nearb
 
 **The radio stack, in demo mode.** Open `http://<computer IP>:8750/avionics` (the "Radios" address the terminal prints) on the tablet. It shows an audio panel, COM 1 / NAV 1, COM 2 / NAV 2, a transponder, a DME and an ADF, and fills the screen without scrolling in either orientation (two columns in landscape). In the demo, NAV 1 and NAV 2 are on the DAVID VOR/DME (114.30), so the DME counts down the distance, ground speed and minutes to the station; tune a NAV to anything else and the DME shows dashes.
 
+**Switching panels.** Each page has a small panel key: on the GTN it is on the right bezel between HOME and D➜, on the G5 and radio pages it is in the bottom-left corner. Tap it and pick GTN 750, G5 or Radios. If the page was in full screen, the next page shows "Tap to return to full screen", because browsers leave full screen when the page changes; one tap turns it back on. From a Home Screen icon the panel stays full screen with no extra tap.
+
 The panel works as with X-Plane: autopilot keys and knobs, radios, transponder, Direct-To, flight plan edits and loading or activating the approach all act on the simulated airplane. With HDG selected it follows the heading bug; otherwise it keeps flying the GPS flight plan, even with the autopilot off. The sample data is approximate and partly made up, so use it for trying the panel, not for navigation. The map has no satellite or terrain background in demo mode.
 
 ### On Windows
@@ -137,6 +139,8 @@ NODE_PATH=<folder with playwright-core> node automation/test_g5.cjs
 ```
 
 `automation/test_avionics.cjs` changes the radios, so it refuses to run unless the bridge was started with `--demo`.
+
+`automation/test_switcher.cjs` checks the panel key on all three pages; it only reads, so it runs against the demo or X-Plane.
 
 `automation/test_approach_touch.cjs` is different: it loads an approach into the running simulator on purpose.
 
