@@ -1,0 +1,38 @@
+name: Release
+
+# Push a tag such as v0.1.0 to build the plugin and attach GTN750-plugin-windows-<tag>.zip
+# to a draft GitHub release. Nothing is public until the draft is published on GitHub.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the tag matches the plugin version
+        shell: bash
+        run: |
+          version=$(sed -n 's/^project(GTN750Panel VERSION \([0-9.]*\).*/\1/p' plugin/CMakeLists.txt)
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME does not match plugin version $version"; exit 1; }
+      - name: Build GTN750.xpl
+        run: |
+          cmake -S plugin -B build -A x64
+          cmake --build build --config Release
+      - name: Package
+        shell: bash
+        run: |
+          plugin/package.sh build/Release/GTN750.xpl dist
+          cd dist && 7z a "../GTN750-plugin-windows-$GITHUB_REF_NAME.zip" GTN750
+      - name: Create draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "GTN750-plugin-windows-$GITHUB_REF_NAME.zip" \
+            --repo "$GITHUB_REPOSITORY" --draft --prerelease --title "GTN 750 Panel $GITHUB_REF_NAME" \
+            --notes "Windows plugin for X-Plane 12.1+. Unzip and copy the GTN750 folder into X-Plane 12\\Resources\\plugins\\, then follow GTN750\\README.txt. Demo mode without X-Plane: download the source code and run run-demo.bat."

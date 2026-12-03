@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright-core');
 (async () => {
-  const browser = await chromium.launch({channel:'chrome'});
+  const browser = await chromium.launch(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'});
   try {
     const page = await browser.newPage({viewport:{width:440,height:956},hasTouch:true});
     // Tests never reach the simulator: refuse control writes unless a later route in the test handles them.

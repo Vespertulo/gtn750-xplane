@@ -4,7 +4,7 @@ A C++ X-Plane 12 plugin that replaces `server.py`, `cockpit.py` and `GTNTraining
 
 ## Install (Windows)
 
-Download `GTN750-plugin-windows` from the latest run of the **X-Plane plugin** workflow (Actions tab), unzip it and copy the `GTN750` folder into `X-Plane 12\Resources\plugins\`. Then follow `GTN750\README.txt`. In short: remove `GTNTraining.lua` from FlyWithLua's Scripts folder, don't run `server.py` at the same time, start X-Plane in the C172 G1000 and open **Plugins > GTN 750 Panel > Show tablet addresses**.
+Download `GTN750-plugin-windows-<version>.zip` from the repository's Releases page (or `GTN750-plugin-windows` from the latest run of the **X-Plane plugin** workflow, Actions tab), unzip it and copy the `GTN750` folder into `X-Plane 12\Resources\plugins\`. Then follow `GTN750\README.txt`. In short: remove `GTNTraining.lua` from FlyWithLua's Scripts folder, don't run `server.py` at the same time, start X-Plane in the C172 G1000 and open **Plugins > GTN 750 Panel > Show tablet addresses**.
 
 Optional `GTN750\settings.txt` (see `settings-example.txt`): `port=8750`, `require_key=1`.
 

@@ -32,7 +32,7 @@ With the plugin, that is all. The Python bridge (the fallback, and demo mode) al
 `GTN750.xpl` is a regular X-Plane plugin that serves the panel itself. It needs no Python, no FlyWithLua and no ImageMagick.
 
 1. Close X-Plane.
-2. Download **GTN750-plugin-windows** from the latest successful run of the [X-Plane plugin workflow](https://github.com/Vespertulo/gtn750-xplane-windows/actions/workflows/plugin.yml) (open the run, then Artifacts at the bottom). You need to be signed in to GitHub, and a download is kept for 90 days.
+2. Download **GTN750-plugin-windows-&lt;version&gt;.zip** from the latest [release](https://github.com/Vespertulo/gtn750-xplane-windows/releases). To try a newer build than the latest release, download **GTN750-plugin-windows** from a successful run of the [X-Plane plugin workflow](https://github.com/Vespertulo/gtn750-xplane-windows/actions/workflows/plugin.yml) instead (open the run, then Artifacts at the bottom; you need to be signed in to GitHub, and a download is kept for 90 days).
 3. Unzip it and copy the **`GTN750`** folder into `X-Plane 12\Resources\plugins\`. You should end up with `X-Plane 12\Resources\plugins\GTN750\win_x64\GTN750.xpl`.
 4. If you used the Python bridge before, delete `GTNTraining.lua` from `X-Plane 12\Resources\plugins\FlyWithLua\Scripts\`, and don't run `server.py` while X-Plane runs: both use port 8750.
 
@@ -172,6 +172,8 @@ NODE_PATH=<folder with playwright-core> node automation/test_g5.cjs
 `automation/test_switcher.cjs` checks the panel key on all three pages; it only reads, so it runs against the demo or X-Plane.
 
 `automation/test_approach_touch.cjs` is different: it loads an approach into the running simulator on purpose.
+
+To make a release, set the version in `project(GTN750Panel VERSION ...)` in `plugin/CMakeLists.txt`, merge it, then push a matching tag (for example `git tag v0.1.0 && git push origin v0.1.0`). The [Release workflow](.github/workflows/release.yml) builds the plugin and attaches the zip to a draft release; publish the draft on GitHub when it looks right. Third-party licenses are in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt), which ships in the plugin zip.
 
 Working notes from the build are in [docs/NOTES.md](docs/NOTES.md).
 

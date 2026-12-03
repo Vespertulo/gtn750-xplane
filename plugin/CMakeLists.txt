@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(GTN750Panel LANGUAGES C CXX)
+project(GTN750Panel VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -21,6 +21,7 @@ add_library(gtn750_core STATIC
     ${LZMA_SOURCES})
 target_include_directories(gtn750_core PUBLIC src ${THIRD_PARTY} ${THIRD_PARTY}/lzma ${THIRD_PARTY}/xplm/XPLM)
 # XPLM410 brings the X-Plane 12.1 flight plan API the GPS bridge needs.
+target_compile_definitions(gtn750_core PUBLIC "GTN750_VERSION=\"${PROJECT_VERSION}\"")
 target_compile_definitions(gtn750_core PUBLIC XPLM200 XPLM210 XPLM300 XPLM301 XPLM303 XPLM400 XPLM410)
 if(WIN32)
     target_compile_definitions(gtn750_core PUBLIC IBM=1 APL=0 LIN=0 _WIN32_WINNT=0x0A00 NOMINMAX _CRT_SECURE_NO_WARNINGS)
