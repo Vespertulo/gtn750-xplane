@@ -28,6 +28,10 @@ To fly with X-Plane instead, follow Install and Run below.
 - Optional: current navigation data in X-Plane (for example a Navigraph subscription installed with their FMS Data Manager). Without it you get the older cycle that ships with X-Plane.
 - Optional: [ImageMagick](https://imagemagick.org/script/download.php#windows) for the satellite map background. In its installer, tick "Add application directory to your system path".
 
+## New: native X-Plane plugin (no Python, no FlyWithLua)
+
+The panel can now also run as a regular X-Plane 12.1+ plugin, `GTN750.xpl`, which replaces `server.py` and the FlyWithLua script. Copy the `GTN750` folder from the **X-Plane plugin** workflow's download into `X-Plane 12\Resources\plugins\` and use **Plugins > GTN 750 Panel > Show tablet addresses**. See [plugin/README.md](plugin/README.md). The Python bridge below still works and is still what demo mode uses.
+
 ## Install
 
 The commands below are for **PowerShell**. Replace `C:\X-Plane 12` with your X-Plane folder if it is elsewhere.

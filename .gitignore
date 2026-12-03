@@ -7,3 +7,6 @@ automation/captures/
 .DS_Store
 # Reference captures of the Garmin trainer stay local (Garmin copyright).
 references/trainer600/
+plugin/build*/
+dist/
+plugin/tests/__pycache__/
