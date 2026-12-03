@@ -57,7 +57,10 @@ On Windows: double-click `start-demo.bat` in the repository folder, or run `pyth
 
 The bridge then uses a small bundled sample database (David, Panama, a few nearby airports and the RNAV 04 approach into MPDA) and a simulated C172 instead of the simulator. The airplane starts 10 NM before ENLIX on autopilot, flies the approach, the missed approach and two laps of the hold at ESLEK, and then starts over (about 30 minutes a round). The terminal prints the addresses to open on the tablet (`http://<computer IP>:8750/`) and phone (`/g5`); allow Python through the firewall on private networks if asked.
 
+**Two G5s on your phone, in demo mode.** The G5 page runs from the same demo: start it as above, then on the phone open `http://<computer IP>:8750/g5` (the "G5s" address the terminal prints). Both instruments show the simulated airplane live: attitude, airspeed and altitude tapes, the HSI with the GPS course and glide path, and a bit of light chop so they move on straight legs. The status line at the bottom says "Demo". The knobs work too: heading bug, baro (the altitude tape follows it) and altitude, plus course when the GTN is on VLOC or GPS OBS. During the approach the demo pilot sets the selected altitude to each step-down altitude, so a change to the altitude knob there is overridden. The tablet (GTN) and the phone (G5s) can be open at the same time and show the same flight.
+
 The panel works as with X-Plane: autopilot keys and knobs, radios, transponder, Direct-To, flight plan edits and loading or activating the approach all act on the simulated airplane. With HDG selected it follows the heading bug; otherwise it keeps flying the GPS flight plan, even with the autopilot off. The sample data is approximate and partly made up, so use it for trying the panel, not for navigation. The map has no satellite or terrain background in demo mode.
+
 ### On Windows
 
 The bridge and the FlyWithLua script also run on Windows. Install Python 3.10+ from python.org (tick "Add python.exe to PATH"), then in PowerShell, with your X-Plane folder in place of `C:\X-Plane 12`:

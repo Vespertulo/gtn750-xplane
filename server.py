@@ -303,6 +303,7 @@ class Handler(BaseHTTPRequestHandler):
                 if endpoint=="/g5-state":
                     payload=cockpit.g5_state()
                     payload["paired"]=self.allowed()
+                    payload["demo"]=self.server.demo
                 elif endpoint=="/engine":
                     payload=cockpit.engine_monitor(self.server.install)
                 elif endpoint=="/route":
