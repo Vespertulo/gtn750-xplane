@@ -663,7 +663,7 @@ class Sim:
         near_faf = approach and target["id"] in ("DILUT", "RW04")
         dots = max(-2.5, min(2.5, xtk/(.06 if near_faf else .2 if approach else .4)))
         d.update({R["lat"]: self.lat, R["lon"]: self.lon, R["elevation"]: self.alt*.3048, R["truePsi"]: self.track,
-                  R["trueTrack"]: self.track, R["senseAlt"]: self.alt, R["senseHdg"]: mag, R["senseTrk"]: mag,
+                  R["trueTrack"]: self.track, R["senseAlt"]: self.alt+(d["sim/cockpit2/gauges/actuators/barometer_setting_in_hg_pilot"]-29.92)*1000, R["senseHdg"]: mag, R["senseTrk"]: mag,
                   R["senseGs"]: gs, R["distance"]: distance(here, fix) if fix else 0.0,
                   R["bearing"]: (bearing(here, fix)+MAG_VAR) % 360 if fix else 0.0, R["desiredTrack"]: gps_course,
                   R["gpsDots"]: dots, R["cdiScale"]: 8 if near_faf else 2 if approach else 1,
@@ -681,8 +681,11 @@ class Sim:
                   "sim/cockpit2/radios/indicators/nav1_bearing_deg_mag": (bearing(here, DAV)+MAG_VAR) % 360})
         gps = d[R["CDI"]] == 2
         glide_dots = max(-2.5, min(2.5, (self.alt-self.glide_alt())/max(60, 150*distance(here, RW04)/5)))
-        d.update({"sim/cockpit/gyros/the_ind_ahars_pilot_deg": math.degrees(math.atan2(self.vs, tas*101.27))+2.5,
-                  "sim/cockpit/gyros/phi_ind_ahars_pilot_deg": self.roll, GAUGES+"airspeed_kts_pilot": self.ias,
+        # A little light chop on the attitude display only, so the G5s look alive on straight legs.
+        t = time.time()
+        chop_pitch, chop_roll = .3*math.sin(t*1.3)+.15*math.sin(t*3.1), .8*math.sin(t*.9)+.3*math.sin(t*2.3)
+        d.update({"sim/cockpit/gyros/the_ind_ahars_pilot_deg": math.degrees(math.atan2(self.vs, tas*101.27))+2.5+chop_pitch,
+                  "sim/cockpit/gyros/phi_ind_ahars_pilot_deg": self.roll+chop_roll, GAUGES+"airspeed_kts_pilot": self.ias,
                   GAUGES+"vvi_fpm_pilot": self.vs, GAUGES+"slip_deg": 0.0, GAUGES+"true_airspeed_kts_pilot": tas,
                   GAUGES+"wind_speed_kts": 0.0, GAUGES+"wind_heading_deg_mag": 0.0,
                   "sim/weather/aircraft/temperature_ambient_deg_c": 27-2*self.alt/1000,
