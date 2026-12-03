@@ -1,10 +1,11 @@
 // A tiny stand-in for X-Plane's XPLM library so the plugin can run as a desktop program in tests.
-// Datarefs hold plain values, commands only count, and the GPS keeps whatever flight plan text it is given.
+// Datarefs hold plain values, commands mostly only count, and the GPS keeps whatever flight plan text it is given.
 #include <cstdlib>
 #include <cstring>
 #include <map>
 #include <mutex>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "XPLMDataAccess.h"
@@ -137,6 +138,18 @@ XPLMCommandRef XPLMFindCommand(const char* name) { return reinterpret_cast<XPLMC
 void XPLMCommandOnce(XPLMCommandRef c) {
     std::string* name = reinterpret_cast<std::string*>(c);
     stub_commands[*name]++;
+    // The few commands the radio stack test needs act as in X-Plane.
+    const std::string& n = *name;
+    const std::string radios = "sim/radios/", flip = "_standy_flip", act = "sim/cockpit2/radios/actuators/";
+    if (n.rfind(radios, 0) == 0 && n.size() > radios.size() + flip.size() && n.compare(n.size() - flip.size(), flip.size(), flip) == 0) {
+        std::string radio = n.substr(radios.size(), n.size() - radios.size() - flip.size());
+        std::string khz = radio.rfind("com", 0) == 0 ? "_833" : "";
+        std::swap(get(act + radio + "_frequency_hz" + khz)->value, get(act + radio + "_standby_frequency_hz" + khz)->value);
+    } else if (n == "sim/audio_panel/transmit_audio_com1" || n == "sim/audio_panel/transmit_audio_com2") {
+        get(act + "audio_com_selection")->value = n.back() == '1' ? 6 : 7;
+    } else if (n == "sim/transponder/transponder_ident") {
+        get("sim/cockpit2/radios/indicators/transponder_id")->value = 1;
+    }
     delete name;
 }
 

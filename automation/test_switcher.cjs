@@ -1,5 +1,5 @@
 // Panel switcher: every page has a key that opens a menu of the three panels, and each link opens its page.
-// Read-only; runs against the demo (python server.py --demo) or X-Plane.
+// Read-only; runs against the plugin in X-Plane or its test server.
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright-core');
 (async () => {

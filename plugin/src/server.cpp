@@ -215,7 +215,7 @@ bool PanelServer::start() {
     http_->set_keep_alive_max_count(20);
     routes();
     if (!http_->bind_to_port("0.0.0.0", config_.port)) {
-        error_ = fmt("Port %d is busy. Close the Python panel server (server.py) or any other copy, then reload plugins.", config_.port);
+        error_ = fmt("Port %d is busy. Close the program using it (for example the old Python panel server) or set another port in settings.txt, then reload plugins.", config_.port);
         log(error_);
         http_.reset();
         return false;
@@ -354,11 +354,9 @@ void PanelServer::routes() {
             if (path == "/g5-state") {
                 payload = cockpit::g5_state();
                 payload["paired"] = allowed(req);
-                payload["demo"] = false;
             } else if (path == "/avionics-state") {
                 payload = cockpit::radio_state();
                 payload["paired"] = allowed(req);
-                payload["demo"] = false;
             } else if (path == "/engine") {
                 payload = cockpit::engine_monitor(config_.install);
             } else if (path == "/route") {
@@ -400,7 +398,6 @@ void PanelServer::routes() {
                     payload["destDistance"] = nullptr;
                 }
                 payload["hasEnroute"] = info.size() >= 3 && to_int(info[2]) > 0;
-                payload["demo"] = false;
             } else {
                 json live = cockpit::state();
                 payload = json{{"lat", live["lat"]}, {"lon", live["lon"]}, {"heading", live["truePsi"]},

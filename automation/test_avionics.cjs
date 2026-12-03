@@ -1,4 +1,5 @@
-// Radio stack page. Run it against the demo (python server.py --demo): it changes the radios it tests.
+// Radio stack page. It changes the radios it tests, so run it against the plugin's test server (stub X-Plane), not a real flight:
+//   GTN_TEST_SERVER=1 node automation/test_avionics.cjs   (see plugin/README.md)
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright-core');
 (async () => {
@@ -9,13 +10,13 @@ const {chromium} = require('playwright-core');
     assert.fail('Aircraft did not show: '+what);
   };
   try {
-    assert((await state()).demo, 'Start the bridge with --demo first; this test changes the radios.');
+    assert(process.env.GTN_TEST_SERVER, 'This test changes the radios: start the plugin test server and set GTN_TEST_SERVER=1.');
     const page = await browser.newPage({viewport:{width:800,height:1280},hasTouch:true});
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('http://localhost:8750/avionics');
     await page.waitForFunction(() => document.querySelector('output').hidden);
-    assert.match(await page.locator('#connection').innerText(), /Controls enabled · Demo/);
+    assert.match(await page.locator('#connection').innerText(), /Controls enabled · X-Plane/);
     // Every radio fits a tablet in both orientations, with no scrolling.
     for (const size of [{width:800,height:1280},{width:1280,height:800},{width:412,height:915}]) {
       await page.setViewportSize(size);
@@ -69,7 +70,7 @@ const {chromium} = require('playwright-core');
     await page.getByRole('button', {name:'DME from NAV 1'}).click();
     await page.getByRole('button', {name:'Show distance, ground speed and time'}).click();
     assert.match(await page.locator('[data-d="nm"]').innerText(), /^\d+\.\d$/);
-    // Swap back so the demo keeps DAVID on NAV 1.
+    // Swap COM 1 back.
     await page.getByRole('button', {name:'Swap COM 1 active and standby'}).click();
     assert.deepEqual(errors, []);
     console.log('avionics: ok');

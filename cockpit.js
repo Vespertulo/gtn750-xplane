@@ -134,8 +134,7 @@ function displayCockpit() {
     b.disabled = !aircraft || !paired || sending;
   }
   syncRadioPage();stripLabels();
-  document.getElementById('coupling').textContent = !aircraft ? 'X-Plane offline' : aircraft.demo ? 'Demo mode · simulated flight, sample data' :
-    paired ? 'X-Plane · onboard navigation source' : 'Read only · pair from the Mac';
+  document.getElementById('coupling').textContent = !aircraft ? 'X-Plane offline' : paired ? 'X-Plane · onboard navigation source' : 'Read only · pair from the Mac';
 }
 
 async function refreshCockpit() {
