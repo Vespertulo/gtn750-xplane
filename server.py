@@ -85,7 +85,7 @@ class Handler(BaseHTTPRequestHandler):
         return not self.server.require_key and ipaddress.ip_address(self.client_address[0].split("%")[0]).is_private
 
     def log_request(self, code="-", size="-"):
-        if code == 200 and self.path.split("?")[0] in ("/g5-state","/cockpit","/position","/route","/engine"):
+        if code == 200 and self.path.split("?")[0] in ("/g5-state","/avionics-state","/cockpit","/position","/route","/engine"):
             return
         super().log_request(code, size)
 
@@ -242,8 +242,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/":
             data, mime = (ROOT / "index.html").read_bytes(), "text/html; charset=utf-8"
-        elif self.path in ("/g5","/g5.js"):
-            file="g5.html" if self.path=="/g5" else "g5.js"
+        elif self.path in ("/g5","/g5.js","/avionics","/avionics.js"):
+            file=self.path[1:]+(".html" if not self.path.endswith(".js") else "")
             data,mime=(ROOT/file).read_bytes(),"text/html; charset=utf-8" if file.endswith(".html") else "text/javascript"
         elif self.path in ("/pair", "/pair-g5") and self.client_address[0] == "127.0.0.1" and self.headers.get("Host") in ("localhost:8750", "127.0.0.1:8750"):
             if self.path == "/pair-g5":
@@ -293,7 +293,7 @@ class Handler(BaseHTTPRequestHandler):
             mime = "text/javascript"
         elif self.path == "/cockpit.js":
             data, mime = (ROOT / "cockpit.js").read_bytes(), "text/javascript"
-        elif urlsplit(self.path).path in ("/airports","/procedure", "/position", "/cockpit","/route","/points","/terminal","/elevation","/airways","/g5-state","/engine"):
+        elif urlsplit(self.path).path in ("/airports","/procedure", "/position", "/cockpit","/route","/points","/terminal","/elevation","/airways","/g5-state","/avionics-state","/engine"):
             try:
                 query = parse_qs(urlsplit(self.path).query)
                 endpoint=urlsplit(self.path).path
@@ -302,6 +302,10 @@ class Handler(BaseHTTPRequestHandler):
                 q=lambda k,default="": query.get(k,[default])[0]
                 if endpoint=="/g5-state":
                     payload=cockpit.g5_state()
+                    payload["paired"]=self.allowed()
+                    payload["demo"]=self.server.demo
+                elif endpoint=="/avionics-state":
+                    payload=cockpit.radio_state()
                     payload["paired"]=self.allowed()
                     payload["demo"]=self.server.demo
                 elif endpoint=="/engine":
@@ -386,6 +390,7 @@ if __name__ == "__main__":
     print("Panel running. On a tablet on the same Wi-Fi, open:")
     for address in local_addresses():
         print(f"  GTN 750:  http://{address}:8750/      G5s:  http://{address}:8750/g5")
+        print(f"  Radios:   http://{address}:8750/avionics")
     print("Press Ctrl+C to stop.")
     try:
         server.serve_forever()

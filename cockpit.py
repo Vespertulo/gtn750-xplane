@@ -63,6 +63,18 @@ COMMANDS.update(LVL="sim/autopilot/return_to_level", TRK="sim/autopilot/trkfpa",
 REFS.update(TRK=AP+"trk_fpa", YD="sim/cockpit2/switches/yaw_damper_on", lateralMode=AP+"heading_mode")
 for mic in ("com1", "com2"):
     COMMANDS["mic_" + mic] = "sim/audio_panel/transmit_audio_" + mic
+for radio in ("com2", "nav2", "adf1"):
+    COMMANDS["swap_" + radio] = "sim/radios/" + radio + "_standy_flip"
+
+# Radio stack page (/avionics). Kept out of REFS so a dataref an aircraft lacks can't stall the GTN feed.
+INDICATORS = "sim/cockpit2/radios/indicators/"
+RADIO_REFS = {"com2_standby_khz": RADIO + "com2_standby_frequency_hz_833",
+              "nav2_standby_khz": RADIO + "nav2_standby_frequency_hz",
+              "adf1_standby_khz": RADIO + "adf1_standby_frequency_hz",
+              "adfMode": RADIO + "adf1_power",
+              "listen_adf1": RADIO + "audio_selection_adf1",
+              "listen_dme": RADIO + "audio_dme_enabled",
+              "listen_mkr": RADIO + "audio_marker_enabled"}
 
 
 _ids = {}
@@ -125,16 +137,22 @@ def control(action, value):
         raise ValueError("Expected integer")
     if action == "com1_standby_khz":
         valid = 118000 <= value <= 136990 and value % 5 == 0 and value % 25 != 20
-    elif action == "nav1_standby_khz":
+    elif action == "com2_standby_khz":
+        valid = 118000 <= value <= 136990 and value % 5 == 0 and value % 25 != 20
+    elif action in ("nav1_standby_khz", "nav2_standby_khz"):
         valid = 108000 <= value <= 117950 and value % 50 == 0
         value //= 10
+    elif action == "adf1_standby_khz":
+        valid = 100 <= value <= 1799
+    elif action == "adfMode":
+        valid = value in (0, 1, 2, 3)  # off, antenna, ADF, tone (BFO)
     elif action == "baro_hundredths":
         valid = 2200 <= value <= 3299
         value /= 100
     elif action == "xpdrCode":
         valid = 0 <= value <= 7777 and all(d in "01234567" for d in str(value))
     elif action == "xpdrMode":
-        valid = value in (1,2,3)
+        valid = value in (0,1,2,3)  # off, standby, on, altitude
     elif action == "CDI":
         valid = value in (0, 2)
     elif action in ("course","gps_obs"):
@@ -144,7 +162,7 @@ def control(action, value):
         valid = low <= value <= high
         if action == "bug":
             value %= 360
-    elif action.startswith("listen_") and action in REFS:
+    elif action.startswith("listen_") and (action in REFS or action in RADIO_REFS):
         valid = value in (0, 1)
     else:
         raise ValueError("Unknown control")
@@ -165,7 +183,7 @@ def control(action, value):
             raise ValueError("Select a VLOC source to adjust course")
         name = RADIO + f"nav{receiver+1}_obs_deg_mag_pilot"
     else:
-        name = REFS[action]
+        name = REFS[action] if action in REFS else RADIO_REFS[action]
     ref = ids("datarefs", [name])[name]
     api(f"datarefs/{ref}/value", "PATCH", {"data": value})
     actual = api(f"datarefs/{ref}/value")
@@ -234,7 +252,12 @@ class Feed:
             return self.snapshot.copy()
 
     def run(self):
-        names = self.names()
+        try:
+            names = self.names()
+        except (ValueError, OSError, KeyError):
+            with self.condition:
+                self.worker = None
+            return
         keys = list(names)
         values = {}
         seen = {}
@@ -306,6 +329,63 @@ _g5_feed = Feed(g5_names, _g5_extra, 3)
 
 def g5_state():
     return _g5_feed.read()
+
+
+def radio_names():
+    """Datarefs shown on the avionics stack: audio panel, COM/NAV 1 and 2, transponder, DME and ADF."""
+    names = {"mic": REFS["MIC"], "xpdrCode": REFS["xpdrCode"], "xpdrMode": REFS["xpdrMode"],
+             "xpdrIdent": REFS["xpdrIdent"], "pressureAlt": "sim/flightmodel2/position/pressure_altitude",
+             "adfActive": RADIO + "adf1_frequency_hz", "adfStandby": RADIO + "adf1_standby_frequency_hz",
+             "adfMode": RADIO + "adf1_power"}
+    for radio in ("com1", "com2"):
+        names[radio + "Active"] = RADIO + radio + "_frequency_hz_833"
+        names[radio + "Standby"] = RADIO + radio + "_standby_frequency_hz_833"
+    for radio in ("nav1", "nav2"):
+        names[radio + "Active"] = RADIO + radio + "_frequency_hz"
+        names[radio + "Standby"] = RADIO + radio + "_standby_frequency_hz"
+        for key, ref in (("HasDme", "has_dme"), ("DmeNm", "dme_distance_nm"), ("DmeKt", "dme_speed_kts"),
+                         ("DmeMin", "dme_time_min")):
+            names[radio + key] = INDICATORS + radio + "_" + ref
+    for rx in ("com1", "com2", "nav1", "nav2"):
+        names["listen_" + rx] = REFS["listen_" + rx]
+    for key in ("listen_adf1", "listen_dme", "listen_mkr"):
+        names[key] = RADIO_REFS[key]
+    for marker in ("outer", "middle", "inner"):
+        names[marker + "Marker"] = INDICATORS + marker + "_marker_lit"
+    return names
+
+
+def _available_radio_names():
+    # Subscribe only to what this aircraft publishes; the page shows dashes for the rest.
+    names = radio_names()
+    found = ids("datarefs", names.values())
+    return {k: n for k, n in names.items() if n in found}
+
+
+def _radio_extra():
+    result = {}
+    for radio in ("nav1", "nav2"):
+        name = INDICATORS + radio + "_nav_id"
+        try:
+            ref = ids("datarefs", [name])[name]
+            result[radio + "Id"] = base64.b64decode(api(f"datarefs/{ref}/value")).split(b"\x00")[0].decode("ascii", "replace")
+        except (ValueError, OSError, KeyError, TypeError):
+            result[radio + "Id"] = ""
+    return result
+
+
+_radio_feed = Feed(_available_radio_names, _radio_extra, 1)
+
+
+def radio_state():
+    result = _radio_feed.read()
+    for key in ("nav1Active", "nav1Standby", "nav2Active", "nav2Standby"):
+        if key in result:
+            result[key] = round(result[key]) * 10  # X-Plane keeps NAV frequencies in 10 kHz units
+    for key, value in result.items():
+        if key.endswith(("Active", "Standby")) or key in ("mic", "xpdrCode", "xpdrMode", "adfMode"):
+            result[key] = round(value)
+    return result
 
 
 def engine_monitor(install):
