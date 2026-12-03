@@ -23,6 +23,14 @@ const {chromium} = require('playwright-core');
       const fits = await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth &&
         [...document.querySelectorAll('.unit')].every(u => { const r = u.getBoundingClientRect(); return r.bottom <= innerHeight && r.right <= innerWidth && u.scrollHeight <= u.clientHeight+1; }));
       assert(fits, 'Radio stack overflows at '+size.width+'x'+size.height);
+      // DME above the transponder; every COM and NAV knob sits right of its swap key.
+      const order = await page.evaluate(() => {
+        const box = id => document.getElementById(id).getBoundingClientRect();
+        const knobsRight = [...document.querySelectorAll('.comnav .controls')].every(c =>
+          c.querySelector('.knob').getBoundingClientRect().left > c.querySelector('.flip').getBoundingClientRect().right);
+        return {dmeFirst: box('dme').bottom <= box('xpdr').top, knobsRight};
+      });
+      assert.deepEqual(order, {dmeFirst:true, knobsRight:true}, 'Radio order at '+size.width+'x'+size.height);
     }
     await page.setViewportSize({width:800,height:1280});
     const s0 = await state();

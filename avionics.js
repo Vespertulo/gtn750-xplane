@@ -207,8 +207,7 @@ const radios = [1, 2].map(n => {
     const flip = key('⇄', `Swap ${band.toUpperCase()} ${n} active and standby`, () => press('swap_'+radio, {[ak]:show(sk), [sk]:show(ak)}), 'flip');
     const note = document.createElement('span'); note.className = 'note';
     note.innerHTML = 'Ring: MHz<br>Center: kHz';
-    if (band === 'com') side.append(flip, note, knob(`COM ${n}`, band, tune));
-    else side.append(knob(`NAV ${n}`, band, tune), note, flip);
+    side.append(flip, note, knob(`${band.toUpperCase()} ${n}`, band, tune));
     el.querySelector(`[data-k="${sk}"]`).onclick = () =>
       has(sk) && openPad(`${band.toUpperCase()} ${n} standby`, band, v => set(action, v, sk));
   }
