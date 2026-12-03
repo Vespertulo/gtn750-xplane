@@ -35,14 +35,14 @@ function fullscreenKey(button) {
   sync();
 }
 addEventListener('DOMContentLoaded', () => fullscreenKey(document.getElementById('fullscreen')));
-// Panel switcher: one small key on every page that opens a menu of the three panels
-// (GTN 750 at /, G5s at /g5, radio stack at /avionics). The GTN has it on the bezel; the
-// G5 and radio pages have it in the bottom-left corner, opposite the full-screen key.
+// Panel switcher: one small key on every page that opens a menu of the panels
+// (GTN 750 at /, G5s at /g5, radio stack at /avionics, engines at /engines). The GTN has it on the bezel; the
+// other pages have it in the bottom-left corner, opposite the full-screen key.
 // Changing page leaves browser full screen (it belongs to one page), so when it was on,
 // the new page asks for one tap to turn it back on. From the Home Screen icon there is nothing to restore.
 function panelSwitcher(fullscreenButton) {
   const doc = document, root = doc.documentElement;
-  const panels = [['/', 'GTN 750'], ['/g5', 'G5'], ['/avionics', 'Radios']];
+  const panels = [['/', 'GTN 750'], ['/g5', 'G5'], ['/avionics', 'Radios'], ['/engines', 'Engines']];
   const here = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
   const enter = root.requestFullscreen || root.webkitRequestFullscreen;
   const active = () => doc.fullscreenElement || doc.webkitFullscreenElement;
@@ -54,6 +54,7 @@ function panelSwitcher(fullscreenButton) {
     '#panelMenu{margin:auto auto max(8px,env(safe-area-inset-bottom));padding:8px;width:fit-content;max-width:94vw;border:1px solid #71808b;border-radius:10px;background:#15191d;color:#fff;overflow:visible}' +
     '#panelMenu::backdrop{background:#0008}#panelMenu nav{display:flex;gap:8px}' +
     '#panelMenu a{display:grid;place-items:center;min-width:96px;min-height:56px;padding:0 14px;border:1px solid #61707c;border-radius:6px;background:#2b333b;color:#fff;font:600 17px Arial,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent}' +
+    '@media (max-width:480px){#panelMenu nav{gap:5px}#panelMenu a{min-width:0;padding:0 10px;font-size:15px}}' +
     '#panelMenu a[aria-current]{border-color:#65e9ff;color:#65e9ff;background:#10262c}' +
     '#panelMenu a:focus-visible{outline:3px solid #65e9ff;outline-offset:1px}' +
     '#panelRestore{position:fixed;z-index:9;inset:0;display:grid;place-items:center;width:100%;height:100%;margin:0;border:0;border-radius:0;background:#000a;color:#fff;font:600 18px Arial,sans-serif;box-shadow:none}' +

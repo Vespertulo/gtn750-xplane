@@ -1,6 +1,6 @@
 # GTN750.xpl: the panel as a native X-Plane plugin
 
-A C++ X-Plane 12 plugin that serves the panel. It reads and writes datarefs and commands directly, drives the GPS flight plan through the XPLM flight plan API (X-Plane 12.1+), reads the navigation, scenery and elevation data from the X-Plane folder, and serves the pages (`/`, `/g5`, `/avionics`) and their API on port 8750. It replaced the original Python bridge (`server.py`, `cockpit.py`, `GTNTraining.lua`), which this fork no longer ships; the source comments still name the Python functions each part was ported from.
+A C++ X-Plane 12 plugin that serves the panel. It reads and writes datarefs and commands directly, drives the GPS flight plan through the XPLM flight plan API (X-Plane 12.1+), reads the navigation, scenery and elevation data from the X-Plane folder, and serves the pages (`/`, `/g5`, `/avionics`, `/engines`) and their API on port 8750. It replaced the original Python bridge (`server.py`, `cockpit.py`, `GTNTraining.lua`), which this fork no longer ships; the source comments still name the Python functions each part was ported from.
 
 ## Install (Windows)
 
@@ -14,7 +14,7 @@ Optional `GTN750\settings.txt` (see `settings-example.txt`): `port=8750`, `requi
 |---|---|
 | `src/navdata.cpp` | Airports, procedures, waypoints, airways, flight plan edits |
 | `src/mapdata.cpp` | Imagery, elevation (DSF, 7z), relief, airport layouts, water, roads |
-| `src/sim.cpp` | Datarefs, commands, G5/radio/engine state, controls; runs XPLM calls on X-Plane's main thread |
+| `src/sim.cpp` | Datarefs, commands, G5/radio/engine state (`/engine` for the GTN's monitor, `/engines-state` for the engine panel), controls; runs XPLM calls on X-Plane's main thread |
 | `src/fms.cpp` | GPS flight plan sync, Direct-To, procedures |
 | `src/server.cpp` | HTTP routes, pairing key |
 | `src/main.cpp` | Plugin entry points, menu and address window |
@@ -35,4 +35,4 @@ GTN_XPLANE="/tmp/gtn/X-Plane 12/" GTN_PLUGIN_PATH=/tmp/gtn/plugins/GTN750/lin_x6
 GTN_TEST_SERVER=1 NODE_PATH=<folder with playwright-core> node automation/test_avionics.cjs
 ```
 
-and likewise `automation/test_g5.cjs` and `automation/test_switcher.cjs`.
+and likewise `automation/test_g5.cjs`, `automation/test_switcher.cjs` and `automation/test_engines.cjs`. The engine test also checks a turbocharged twin with four tanks when a second test server plays it: start one more from its own plugin folder with `port=8751` in its `settings.txt` and `GTN_STUB_AIRCRAFT=twin` in its environment, then set `GTN_TWIN_PORT=8751` (the workflow does this).

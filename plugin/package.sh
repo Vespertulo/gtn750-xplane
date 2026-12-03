@@ -10,7 +10,7 @@ rm -rf "$dest"
 mkdir -p "$dest/win_x64" "$dest/web/fonts" "$dest/web/references"
 cp "$xpl" "$dest/win_x64/GTN750.xpl"
 cd "$repo"
-cp index.html g5.html avionics.html cockpit.js navigation.js waypoints.js practice.js pairing.js g5.js avionics.js \
+cp index.html g5.html avionics.html engines.html cockpit.js navigation.js waypoints.js practice.js pairing.js g5.js avionics.js engines.js \
    panel.css gtn.css ./*.webp coast.json manifest.json map-context.zip "$dest/web/"
 cp fonts/*.ttf "$dest/web/fonts/"
 cp references/mpda-rnp04.pdf "$dest/web/references/"
