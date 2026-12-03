@@ -60,6 +60,10 @@ const {chromium} = require('playwright-core');
     await until(s => s.xpdrCode === 4521, 'squawk 4521');
     await page.getByRole('button', {name:'Transponder SBY'}).click();
     await until(s => s.xpdrMode === 1, 'transponder standby');
+    // The active mode key lights its green lamp; the others stay dark.
+    await page.waitForFunction(() => document.querySelector('[aria-label="Transponder SBY"] .led') &&
+      getComputedStyle(document.querySelector('[aria-label="Transponder SBY"] .led')).backgroundColor === 'rgb(109, 255, 138)' &&
+      getComputedStyle(document.querySelector('[aria-label="Transponder ALT"] .led')).backgroundColor !== 'rgb(109, 255, 138)');
     await page.getByRole('button', {name:'Set VFR code 1200'}).click();
     await page.getByRole('button', {name:'Transponder ALT'}).click();
     await page.getByRole('button', {name:'Ident'}).click();

@@ -223,7 +223,8 @@ html(xpdr, `<div class="tag">TRANSPONDER</div>
     <span class="small" data-x="alt" style="text-align:right"></span></div>
   <div class="side"></div><div class="pad"></div>`);
 let entry = '', entryTimer;
-const modeKeys = MODES.map((m, i) => key(m, 'Transponder '+m, () => set('xpdrMode', i, 'xpdrMode')));
+// SBY, ON and ALT carry a green lamp like the audio keys; OFF keeps a hidden one so the labels line up.
+const modeKeys = MODES.map((m, i) => key((i ? '<span class="led"></span>' : '<span class="led" style="visibility:hidden"></span>')+m, 'Transponder '+m, () => set('xpdrMode', i, 'xpdrMode')));
 xpdr.querySelector('.modes').append(modeKeys[1], modeKeys[2], modeKeys[0], modeKeys[3]);
 xpdr.querySelector('.side').append(
   key('IDENT', 'Ident', () => press('ident', {xpdrIdent:1})),
