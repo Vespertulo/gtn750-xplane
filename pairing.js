@@ -43,7 +43,7 @@ addEventListener('DOMContentLoaded', () => fullscreenKey(document.getElementById
 // the new page asks for one tap to turn it back on. From the Home Screen icon there is nothing to restore.
 function panelSwitcher(fullscreenButton) {
   const doc = document, root = doc.documentElement;
-  const panels = [['/', 'GTN 750'], ['/g5', 'G5'], ['/avionics', 'Radios'], ['/single-engine', 'Single engine'], ['/engines', 'Engines']];
+  const panels = [['/', 'GTN 750'], ['/g5', 'G5'], ['/avionics', 'Radios'], ['/single-engine', '1 engine'], ['/engines', '2 engines']];
   const here = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
   const enter = root.requestFullscreen || root.webkitRequestFullscreen;
   const active = () => doc.fullscreenElement || doc.webkitFullscreenElement;
