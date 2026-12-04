@@ -51,7 +51,7 @@ function panelSwitcher(fullscreenButton) {
   style.textContent =
     '#panelSwitch{display:grid;place-items:center;color:#d8d8d4}' +
     '#panelSwitch.corner{position:fixed;z-index:2;left:max(4px,env(safe-area-inset-left));bottom:max(0px,env(safe-area-inset-bottom));width:44px;height:30px;padding:0;border:0;background:transparent;color:#bdc9d0;box-shadow:none;min-height:0}' +
-    '.bezel #panelSwitch{position:absolute;bottom:22%;min-height:48px;min-width:58px;padding:2px 5px}' +
+    '.bezel #panelSwitch{position:absolute;bottom:calc(3% + 58px);min-height:48px;min-width:58px;padding:2px 5px}' +
     '#panelMenu{margin:auto auto max(8px,env(safe-area-inset-bottom));padding:8px;width:fit-content;max-width:94vw;border:1px solid #71808b;border-radius:10px;background:#15191d;color:#fff;overflow:visible}' +
     '#panelMenu::backdrop{background:#0008}#panelMenu nav{display:flex;gap:8px}' +
     '#panelMenu a{display:grid;place-items:center;min-width:96px;min-height:56px;padding:0 14px;border:1px solid #61707c;border-radius:6px;background:#2b333b;color:#fff;font:600 17px Arial,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent}' +
