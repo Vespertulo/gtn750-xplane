@@ -23,7 +23,7 @@ Taken with the plugin's test server, which stands in for X-Plane: a C172 parked 
 1. Install the plugin: download it (see [Install the plugin](#install-the-plugin)), then copy its `GTN750` folder into `X-Plane 12\Resources\plugins\`.
 2. Start X-Plane and load a flight.
 3. Open **Plugins → GTN 750 Panel → Show tablet addresses** and open the GTN address, such as `http://192.168.1.20:8750/`, in Chrome on the Android tablet, on the same Wi-Fi as the PC.
-4. Tap the **panel key** (right bezel of the GTN, between HOME and D➜; bottom-left corner on the other pages) to switch between the GTN 750, the G5s, the Radios and the Engines.
+4. Tap the **panel key** (bottom of the GTN's right bezel, just above the full-screen key; bottom-left corner on the other pages) to switch between the GTN 750, the G5s, the Radios and the Engines.
 
 ## What you need
 
@@ -40,7 +40,6 @@ Taken with the plugin's test server, which stands in for X-Plane: a C172 parked 
    - **Release:** **GTN750-plugin-windows-v&lt;version&gt;.zip** from the [Releases page](https://github.com/Vespertulo/gtn750-xplane-windows/releases), once a release is published.
    - **Latest build:** open the newest successful run of the [X-Plane plugin workflow](https://github.com/Vespertulo/gtn750-xplane-windows/actions/workflows/plugin.yml) and download **GTN750-plugin-windows** under Artifacts at the bottom. You need to be signed in to GitHub, and each build is kept for 90 days.
 3. Unzip it and copy the **`GTN750`** folder into `X-Plane 12\Resources\plugins\`. You should end up with `X-Plane 12\Resources\plugins\GTN750\win_x64\GTN750.xpl`.
-4. If you used the old Python bridge, delete `GTNTraining.lua` from `X-Plane 12\Resources\plugins\FlyWithLua\Scripts\`; it is no longer needed.
 
 ## Run
 
@@ -49,15 +48,15 @@ Taken with the plugin's test server, which stands in for X-Plane: a C172 parked 
 3. Open the GTN address in Chrome on the Android tablet, and the G5s address on the phone. On a twin, a second tablet or phone can stay on the Engines address. If Windows asks whether X-Plane may use the network, allow **private networks**.
 4. For a full screen, tap the full-screen key at the bottom of the GTN bezel (bottom right on the G5 page); tap it again to leave. Or in Chrome open the ⋮ menu → **Add to Home screen** and open the panel from that icon, which starts it full screen every time.
 
-Any device on your local network can control the simulator. To require a key instead, copy `settings-example.txt` in the `GTN750` folder to `settings.txt` and set `require_key=1` (the port can be changed there too). Then open `http://localhost:8750/pair` in a browser on the PC and open the address it shows on each device. X-Plane's `Log.txt` has the plugin's messages, on lines starting with `GTN750`.
+Any device on your local network can control the simulator, so use the default on a home network you trust; on shared or public Wi-Fi, require a key. The plugin only answers when it is opened by the PC's IP address or network name, and it ignores button presses sent by other websites. To require a key, copy `settings-example.txt` in the `GTN750` folder to `settings.txt` and set `require_key=1` (the port can be changed there too). Then open `http://localhost:8750/pair` in a browser on the PC and open the address it shows on each device. X-Plane's `Log.txt` has the plugin's messages, on lines starting with `GTN750`.
 
 The bezel and screen keep the unit's native 600 × 708 pixels and scale as a whole. Landscape puts the autopilot and engine monitor in a column beside the GTN; portrait puts them underneath.
 
-**Switching panels.** Each page has a small panel key: on the GTN it is on the right bezel between HOME and D➜, on the G5, Radios and Engines pages it is in the bottom-left corner. Tap it and pick **GTN 750**, **G5**, **Radios** or **Engines**; the page you are on is outlined in blue, and a tap outside the menu closes it.
+**Switching panels.** Each page has a small panel key: on the GTN it is at the bottom of the right bezel, just above the full-screen key; on the G5, Radios and Engines pages it is in the bottom-left corner. Tap it and pick **GTN 750**, **G5**, **Radios** or **Engines**; the page you are on is outlined in blue, and a tap outside the menu closes it.
 
 <img src="docs/screenshots/panel-switcher.webp" alt="Panel menu open over the Engines page: GTN 750, G5, Radios and Engines, with Engines outlined" width="480">
 
- If the page was in full screen, the next page shows "Tap to return to full screen", because browsers leave full screen when the page changes; one tap turns it back on. From a Home Screen icon the panel stays full screen with no extra tap.
+If the page was in full screen, the next page shows "Tap to return to full screen", because browsers leave full screen when the page changes; one tap turns it back on. From a Home Screen icon the panel stays full screen with no extra tap.
 
 ## Using it
 
@@ -117,7 +116,7 @@ The panel reads the same data X-Plane uses: `Custom Data` in the X-Plane folder 
 - **The tablet cannot open the page**: check that the tablet and the PC are on the same Wi-Fi, and that you typed the PC's current IP address (it can change after a restart; the plugin's Show tablet addresses window always shows the current one). Type `http://` in front, since Chrome may otherwise search for it.
 - **The page works on the PC but not on the tablet**: Windows Firewall is blocking the panel. Open Windows Security → Firewall & network protection → Allow an app through firewall, and tick **Private** for **X-Plane**. Also check that Windows treats your Wi-Fi as a **Private** network (Settings → Network & internet → Wi-Fi → your network).
 - **No "GTN 750 Panel" in X-Plane's Plugins menu**: check the folder layout (`Resources\plugins\GTN750\win_x64\GTN750.xpl`, with the `web` folder next to `win_x64`) and that X-Plane is 12.1 or later. Look for `GTN750` lines in X-Plane's `Log.txt`.
-- **The plugin window says "Port 8750 is busy"**: another program (for example an old copy of the Python bridge) uses port 8750. Close it, or set another `port=` in `settings.txt`, then reload plugins or restart X-Plane.
+- **The plugin window says "Port 8750 is busy"**: another program uses port 8750. Close it, or set another `port=` in `settings.txt`, then reload plugins or restart X-Plane.
 - **Chrome's address bar stays on screen**: tap the full-screen key on the panel, or add the panel to the home screen (⋮ → Add to Home screen) and open it from that icon. If the bars come back after switching panels, tap "Tap to return to full screen".
 - **"X-Plane offline" or dashes everywhere**: no flight is loaded.
 - **Loading a procedure or flight plan change fails**: the aircraft has no GPS that X-Plane runs (some add-ons replace it with their own).
