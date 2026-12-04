@@ -48,7 +48,6 @@ input{max-width:100%;padding:9px;background:#080d10;color:var(--cyan);border:1px
 @media(max-width:500px){main{padding:3px}.unit{padding-left:6px;padding-right:52px}.bezel{right:1px}.radioStrip{gap:2px}.radioStrip [data-radio]{display:flex;flex-direction:column;gap:0;padding:1px;justify-content:center}.audioStack button{font-size:12px}.grid{gap:4px}#screen{padding:4px}aside{padding:5px}.homeTiles{column-gap:2%}}
 .homeTiles button:before{mix-blend-mode:screen}
 aside button[data-status="Armed"]:after{content:"ARM";display:block;font-size:9px;color:white}
-aside button[data-status="Active"]:after{content:"ACT";display:block;font-size:9px;color:var(--green)}
 aside .gmc{
   display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr .82fr 1fr 1.1fr;grid-template-rows:repeat(6,20px);
   --key-gap:7px;gap:3px var(--key-gap);margin:5px 0 2px;align-items:stretch;
