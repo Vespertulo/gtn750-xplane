@@ -43,8 +43,13 @@ jobs:
           mkdir -p /tmp/gtn/plugins/GTN750/lin_x64 && cp -r plugin/tests/fixture/xplane "/tmp/gtn/X-Plane 12"
           ln -s "$PWD" /tmp/gtn/plugins/GTN750/web && echo port=8750 > /tmp/gtn/plugins/GTN750/settings.txt
           GTN_XPLANE="/tmp/gtn/X-Plane 12/" GTN_PLUGIN_PATH=/tmp/gtn/plugins/GTN750/lin_x64/GTN750.xpl build/gtn750_test_server &
+          # A second server playing a turbocharged twin, for the engine panel.
+          mkdir -p /tmp/gtn-twin/plugins/GTN750/lin_x64 && cp -r plugin/tests/fixture/xplane "/tmp/gtn-twin/X-Plane 12"
+          ln -s "$PWD" /tmp/gtn-twin/plugins/GTN750/web && echo port=8751 > /tmp/gtn-twin/plugins/GTN750/settings.txt
+          GTN_STUB_AIRCRAFT=twin GTN_XPLANE="/tmp/gtn-twin/X-Plane 12/" GTN_PLUGIN_PATH=/tmp/gtn-twin/plugins/GTN750/lin_x64/GTN750.xpl build/gtn750_test_server &
           sleep 3
-          export NODE_PATH=/tmp/pw/node_modules GTN_TEST_SERVER=1
+          export NODE_PATH=/tmp/pw/node_modules GTN_TEST_SERVER=1 GTN_TWIN_PORT=8751
           node automation/test_avionics.cjs
           node automation/test_switcher.cjs
           node automation/test_g5.cjs
+          node automation/test_engines.cjs

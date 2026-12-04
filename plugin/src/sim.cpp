@@ -612,7 +612,7 @@ Profile engine_profile(const fs::path& path) {
     if (!rpm || *rpm == 0) rpm = get("acf/_RSC_redline_ENGN");
     if (rpm && *rpm > 0) profile.limits["rpm"] = json{{"redHigh", *rpm}};
     const std::pair<const char*, const char*> sources[] = {{"egt", "EGT"}, {"cht", "CHT"}, {"tit", "ITT"}, {"oilT", "oilT"}, {"oilP", "oilP"},
-                                                           {"map", "MP"},   {"flow", "FF"},  {"amps", "bat_amp"}, {"power", "pwr"}};
+                                                           {"map", "MP"},   {"flow", "FF"},  {"amps", "bat_amp"}, {"power", "pwr"}, {"fuelP", "fuelP"}};
     for (auto& [key, source] : sources) {
         double scale = 1, offset = 0;
         std::string k = key, src = source;
@@ -764,6 +764,205 @@ json engine_monitor(const fs::path& install) {
     result["remaining"] = gallons;
     result["minutes"] = (flow.is_number() && flow.get<double>() != 0 && gallons.is_number()) ? json(60 * gallons.get<double>() / flow.get<double>()) : json();
     if (!tit.empty()) result["tit"] = tit;
+    return result;
+}
+
+
+// --- engine panel (/engines): every engine side by side, for twins as well as singles
+
+json engines_state(const fs::path& install) {
+    const std::string ind = "sim/cockpit2/engine/indicators/";
+    const Pairs names = {{"rpm", ind + "engine_speed_rpm"},
+                         {"map", ind + "MPR_in_hg"},
+                         {"flow", ind + "fuel_flow_kg_sec"},
+                         {"fuelP", ind + "fuel_pressure_psi"},
+                         {"oilP", ind + "oil_pressure_psi"},
+                         {"oilT", ind + "oil_temperature_deg_C"},
+                         {"chtEngine", ind + "CHT_deg_cel"},
+                         {"itt", ind + "ITT_deg_C"},
+                         {"egt", "sim/flightmodel2/engines/EGT_CYL_cel"},
+                         {"cht", "sim/flightmodel2/engines/CHT_CYL_cel"},
+                         {"burning", "sim/flightmodel2/engines/engine_is_burning_fuel"},
+                         {"genAmps", "sim/cockpit2/electrical/generator_amps"},
+                         {"bus", "sim/cockpit2/electrical/bus_volts"},
+                         {"oat", "sim/weather/aircraft/temperature_ambient_deg_c"},
+                         {"oilC", "sim/aircraft/engine/acf_oilT_is_C"},
+                         {"engines", "sim/aircraft/engine/acf_num_engines"},
+                         {"critalt", "sim/aircraft/engine/acf_critalt"},
+                         {"type", "sim/aircraft/prop/acf_en_type"},
+                         {"path", "sim/aircraft/view/acf_relative_path"},
+                         {"used", "sim/cockpit2/fuel/fuel_totalizer_sum_kg"},
+                         {"remaining", "sim/flightmodel/weight/m_fuel_total"},
+                         {"tankKg", "sim/cockpit2/fuel/fuel_quantity"},
+                         {"tankRatio", "sim/aircraft/overflow/acf_tank_rat"},
+                         {"tankX", "sim/aircraft/overflow/acf_tank_X"},
+                         {"fuelMax", "sim/aircraft/weight/acf_m_fuel_tot"}};
+    json v = main_thread().call([names] {
+        json out = json::object();
+        for (auto& [k, n] : names) {
+            try {
+                out[k] = xp::has(n) ? xp::value(n) : json();
+            } catch (const std::exception&) {
+                out[k] = nullptr;
+            }
+        }
+        return out;
+    });
+    auto finite = [](const json& j) { return j.is_number() && std::isfinite(j.get<double>()); };
+    // Element i of an array dataref, or null when the aircraft does not publish it.
+    auto at = [&](const std::string& k, size_t i) -> json {
+        const json& a = v[k];
+        if (a.is_array() && i < a.size() && finite(a[i])) return a[i];
+        return nullptr;
+    };
+    auto scalar = [&](const std::string& k) -> json {
+        const json& a = v[k];
+        if (finite(a)) return a;
+        if (a.is_array() && !a.empty() && finite(a[0])) return a[0];
+        return nullptr;
+    };
+    json n_ref = scalar("engines");
+    size_t count = n_ref.is_number() ? size_t(std::clamp(n_ref.get<double>(), 0.0, 16.0)) : 0;
+    if (count == 0 && v["rpm"].is_array() && !v["rpm"].empty()) count = 1;
+
+    Profile profile;
+    std::string relative = v["path"].is_string() ? v["path"].get<std::string>() : "";
+    if (!relative.empty()) {
+        std::error_code ec;
+        fs::path root = fs::weakly_canonical(install, ec);
+        fs::path acf = fs::weakly_canonical(install / u8path(relative), ec);
+        auto rel = acf.lexically_relative(root);
+        if (!ec && upper(u8string(acf.extension())) == ".ACF" && !rel.empty() && *rel.begin() != "..") {
+            try {
+                profile = engine_profile(acf);
+            } catch (const std::exception&) {
+            }
+        }
+    }
+    // The per-cylinder arrays hold one block of cylinders per engine (16 engines x 12 cylinders in X-Plane 12).
+    // Derive the block size from the per-engine array length, so another layout falls back to engine values.
+    size_t slots = v["rpm"].is_array() ? v["rpm"].size() : 0;
+    auto stride = [&](const std::string& k) -> size_t {
+        size_t size = v[k].is_array() ? v[k].size() : 0;
+        if (!slots || !size || size % slots) return count == 1 ? size : 0;
+        return size / slots;
+    };
+    size_t cylinders = size_t(profile.count), egt_stride = stride("egt"), cht_stride = stride("cht");
+    const double kg_per_gal = 6 * .45359237;  // US gallons of avgas at 6.0 lb/gal, as the engine monitor
+    json crit = scalar("critalt"), type = scalar("type");
+    bool turbo = type.is_number() && (type.get<double>() == 0 || type.get<double>() == 1) && crit.is_number() && crit.get<double>() > 0;
+    json oilC = scalar("oilC");
+    auto to_f = [](double c) { return c * 1.8 + 32; };
+
+    json engines = json::array();
+    double total_flow = 0;
+    bool flow_ok = count > 0;
+    for (size_t e = 0; e < count; ++e) {
+        json engine = json::object();
+        json burning = at("burning", e);
+        engine["running"] = burning.is_number() ? json(burning.get<double>() != 0) : json();
+        engine["rpm"] = at("rpm", e);
+        engine["map"] = at("map", e);
+        json flow = at("flow", e);
+        if (flow.is_number() && flow.get<double>() >= 0) {
+            double gph = flow.get<double>() * 3600 / kg_per_gal;
+            total_flow += gph;
+            engine["flow"] = gph < 0.05 ? 0.0 : gph;
+        } else {
+            engine["flow"] = nullptr;
+            flow_ok = false;
+        }
+        engine["fuelP"] = at("fuelP", e);
+        engine["oilP"] = at("oilP", e);
+        json oil = at("oilT", e);
+        engine["oilT"] = (oil.is_number() && oilC.is_number()) ? json(oilC.get<double>() != 0 ? to_f(oil.get<double>()) : oil.get<double>()) : json();
+        auto cylinders_of = [&](const std::string& k, size_t step) {
+            json out = json::array();
+            if (!cylinders || step < cylinders) return out;
+            for (size_t c = 0; c < cylinders; ++c) {
+                json t = at(k, e * step + c);
+                out.push_back(t.is_number() ? json(to_f(t.get<double>())) : json());
+            }
+            return out;
+        };
+        json egts = cylinders_of("egt", egt_stride), chts = cylinders_of("cht", cht_stride);
+        auto hottest = [](const json& temps) -> json {
+            json best;
+            for (auto& t : temps)
+                if (t.is_number() && (best.is_null() || t.get<double>() > best.get<double>())) best = t;
+            return best;
+        };
+        engine["egt"] = hottest(egts);
+        engine["cht"] = hottest(chts);
+        if (engine["cht"].is_null()) {
+            json c = at("chtEngine", e);  // always Celsius
+            if (c.is_number()) engine["cht"] = to_f(c.get<double>());
+        }
+        engine["egtCyl"] = egts;
+        engine["chtCyl"] = chts;
+        json itt = at("itt", e);
+        engine["tit"] = (turbo && itt.is_number()) ? json(to_f(itt.get<double>())) : json();
+        engine["amps"] = at("genAmps", e);
+        engines.push_back(engine);
+    }
+
+    // Tanks: X-Plane's fuel_quantity per tank, named by side from the tank's lateral position.
+    json tanks = json::array();
+    json max_kg = scalar("fuelMax");
+    if (v["tankKg"].is_array()) {
+        struct Tank {
+            size_t index;
+            double kg, capacity, x;
+        };
+        std::vector<Tank> list;
+        for (size_t i = 0; i < v["tankKg"].size(); ++i) {
+            json kg = at("tankKg", i), ratio = at("tankRatio", i), x = at("tankX", i);
+            bool configured = ratio.is_number() ? ratio.get<double>() > 0 : (kg.is_number() && kg.get<double>() > 0);
+            if (!configured || !kg.is_number()) continue;
+            double capacity = (ratio.is_number() && max_kg.is_number()) ? ratio.get<double>() * max_kg.get<double>() : 0;
+            list.push_back({i, std::max(0.0, kg.get<double>()), capacity, x.is_number() ? x.get<double>() : 0});
+        }
+        auto side = [](double x) { return x < -0.3 ? "L" : x > 0.3 ? "R" : "C"; };
+        for (auto& t : list) {
+            std::string s = side(t.x);
+            std::vector<const Tank*> same;
+            for (auto& o : list)
+                if (side(o.x) == s) same.push_back(&o);
+            std::string name = s == "C" ? "CTR" : s;
+            if (same.size() == 2) {
+                const Tank* other = same[0] == &t ? same[1] : same[0];
+                name += std::fabs(t.x) < std::fabs(other->x) ? " IN" : " OUT";
+                if (std::fabs(t.x) == std::fabs(other->x)) name = s + std::to_string(t.index + 1);
+            } else if (same.size() > 2) {
+                name += std::to_string(std::find(same.begin(), same.end(), &t) - same.begin() + 1);
+            }
+            tanks.push_back({{"name", name},
+                             {"gal", t.kg / kg_per_gal},
+                             {"capacity", t.capacity > 0 ? json(t.capacity / kg_per_gal) : json()}});
+        }
+    }
+    json remaining = scalar("remaining"), used = scalar("used");
+    json gallons = (remaining.is_number() && remaining.get<double>() >= 0) ? json(remaining.get<double>() / kg_per_gal) : json();
+    json fuel = json::object();
+    fuel["remaining"] = gallons;
+    fuel["capacity"] = (max_kg.is_number() && max_kg.get<double>() > 0) ? json(max_kg.get<double>() / kg_per_gal) : json();
+    fuel["used"] = (used.is_number() && used.get<double>() >= 0) ? json(used.get<double>() / kg_per_gal) : json();
+    json flow = flow_ok ? json(total_flow < 0.05 ? 0.0 : total_flow) : json();
+    fuel["flow"] = flow;
+    fuel["minutes"] = (flow.is_number() && flow.get<double>() > 0 && gallons.is_number()) ? json(60 * gallons.get<double>() / flow.get<double>()) : json();
+    fuel["tanks"] = tanks;
+
+    json limits = profile.limits;
+    if (!turbo) limits.erase("tit");
+    json result;
+    result["count"] = count;
+    result["cylinders"] = cylinders;
+    result["turbo"] = turbo;
+    result["limits"] = limits;
+    result["engines"] = engines;
+    result["fuel"] = fuel;
+    result["bus"] = scalar("bus");
+    result["oat"] = finite(v["oat"]) ? v["oat"] : json();
     return result;
 }
 

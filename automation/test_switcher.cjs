@@ -1,4 +1,4 @@
-// Panel switcher: every page has a key that opens a menu of the three panels, and each link opens its page.
+// Panel switcher: every page has a key that opens a menu of the panels, and each link opens its page.
 // Read-only; runs against the plugin in X-Plane or its test server.
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright-core');
@@ -9,7 +9,7 @@ const {chromium} = require('playwright-core');
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     const base = 'http://localhost:8750';
-    const panels = [['/', 'GTN 750'], ['/g5', 'G5'], ['/avionics', 'Radios']];
+    const panels = [['/', 'GTN 750'], ['/g5', 'G5'], ['/avionics', 'Radios'], ['/engines', 'Engines']];
     for (const [from] of panels) {
       for (const [to, name] of panels) {
         await page.goto(base+from);
@@ -31,9 +31,9 @@ const {chromium} = require('playwright-core');
     await page.locator('#panelRestore').tap();
     assert.equal(await page.locator('#panelRestore').count(), 0);
     // The key does not make any page scroll.
-    for (const size of [{width:800,height:1280},{width:1280,height:800}]) {
+    for (const size of [{width:800,height:1280},{width:1280,height:800},{width:412,height:915}]) {
       await page.setViewportSize(size);
-      for (const path of ['/g5', '/avionics']) {
+      for (const path of ['/g5', '/avionics', '/engines']) {
         await page.goto(base+path);
         const fits = await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth);
         assert(fits, path+' scrolls at '+size.width+'x'+size.height);

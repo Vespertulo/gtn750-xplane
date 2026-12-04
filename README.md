@@ -14,14 +14,16 @@ A web panel for instrument practice at home: a GTN 750-style navigator on a tabl
 |---|---|---|
 | <img src="docs/screenshots/gtn-tablet-portrait.webp" alt="GTN 750 with the GFC 500 and engine monitor underneath, portrait tablet" width="260"> | <img src="docs/screenshots/g5-phone.webp" alt="G5 attitude and HSI on a phone" width="160"> | <img src="docs/screenshots/radios-tablet-landscape.webp" alt="Radio stack: audio panel, COM/NAV, DME, transponder and ADF" width="400"> |
 
-Taken from version 0.1.0 with the plugin's test server (a parked C172 near David, Panama, without X-Plane), so speed and most engine values read zero or dashes.
+![Engine panel for a turbocharged twin: RPM, MAP, fuel flow, fuel and oil pressure, oil temperature, CHT, EGT and TIT per engine, cylinders, fuel tanks and electrics](docs/screenshots/engines-tablet-landscape.webp)
+
+Taken from version 0.1.0 with the plugin's test server (a parked C172 near David, Panama, without X-Plane), so speed and most engine values read zero or dashes. The engine panel shows the test server's sample twin.
 
 ## Quick start
 
 1. Install the plugin: download it (see [Install the plugin](#install-the-plugin)), then copy its `GTN750` folder into `X-Plane 12\Resources\plugins\`.
 2. Start X-Plane and load a flight.
 3. Open **Plugins → GTN 750 Panel → Show tablet addresses** and open the GTN address, such as `http://192.168.1.20:8750/`, in Chrome on the Android tablet, on the same Wi-Fi as the PC.
-4. Tap the **panel key** (right bezel of the GTN, between HOME and D➜) to switch between the GTN 750, the G5s and the Radios.
+4. Tap the **panel key** (right bezel of the GTN, between HOME and D➜) to switch between the GTN 750, the G5s, the Radios and the Engines.
 
 ## What you need
 
@@ -90,6 +92,18 @@ An original, generic radio stack for X-Plane's standard radios, whichever aircra
 
 Tap the status line at the bottom for these hints on the tablet.
 
+### Engines (`/engines`)
+
+An original, generic engine panel for piston singles and twins (it was made with the Baron 58 and the Navajo Chieftain in mind). It is read only.
+
+- One card per reading: **RPM**, **MAP**, **FF** (GPH), **FUEL P** (when the aircraft has it), **OIL P**, **OIL T**, **CHT** (hottest cylinder), **EGT** (hottest cylinder) and **TIT** on turbocharged engines. Each card has one bar per engine: **L** and **R** on a twin, numbered on three or more, a single bar on a single.
+- The coloured strip beside each bar shows the aircraft's limits from Plane Maker (green, yellow, red). A reading turns yellow in a caution range and red past a limit. Low limits (oil pressure) are ignored while that engine is stopped.
+- **Cylinders**: one block per engine. The cyan column and upper number are each cylinder's EGT, the white mark and lower number its CHT; the hottest CHT is highlighted.
+- **Fuel**: every tank by side (L/R, IN/OUT when a side has two), remaining, used, total flow and endurance at the current flow, in US gallons (6 lb/gal).
+- **Elec**: bus volts, each generator's amps and the outside air temperature.
+
+Everything comes from X-Plane's standard engine datarefs, so add-ons that draw their own gauges from custom datarefs can differ from their cockpit.
+
 ## Navigation data
 
 The panel reads the same data X-Plane uses: `Custom Data` in the X-Plane folder if you have installed a cycle there, otherwise X-Plane's default data. After installing a new cycle, restart X-Plane; the plugin picks it up on its own.
@@ -116,6 +130,7 @@ NODE_PATH=<folder with playwright-core> node test_panel.cjs
 NODE_PATH=<folder with playwright-core> node automation/test_navigation_touch.cjs
 NODE_PATH=<folder with playwright-core> node automation/test_g5.cjs
 NODE_PATH=<folder with playwright-core> node automation/test_switcher.cjs
+NODE_PATH=<folder with playwright-core> node automation/test_engines.cjs
 ```
 
 `automation/test_avionics.cjs` changes the radios, so it only runs against the plugin's test server (`GTN_TEST_SERVER=1`, see plugin/README.md). `automation/test_approach_touch.cjs` is different: it loads an approach into the running simulator on purpose.
