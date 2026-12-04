@@ -18,7 +18,7 @@ A web panel for instrument practice at home: a GTN 750-style navigator on a tabl
 
 ![Engines page for a turbocharged twin: RPM, MAP, fuel flow, fuel and oil pressure, oil temperature, CHT, EGT and TIT with a left and a right bar each, the six cylinders of each engine, four fuel tanks and electrics](docs/screenshots/engines-tablet-landscape.webp)
 
-Taken with the plugin's test server, which stands in for X-Plane: a C172 parked near David, Panama, for the GTN, G5s, radios and single-engine monitor, and a sample turbocharged six-cylinder twin for the Engines page. Because the airplane is parked, speed reads zero, the map has no flight plan and the transponder reports flight level 000. The engine numbers are the test server's sample values, not a recording of a real flight; on the twin the right engine's number 3 cylinder is deliberately hot, to show a CHT in the caution range.
+Taken with the plugin's test server, which stands in for X-Plane: a C172 parked near David, Panama, for the GTN, G5s, radios and single-engine monitor, and a sample turbocharged six-cylinder twin for the Engines page. Because the airplane is parked, speed reads zero, the map has no flight plan and the transponder on the radio page reports flight level 000. The test server does not fly the autopilot, so for the GTN pictures the GFC 500 was given a sample state (AP and FD on, HDG 270° and VS +500 fpm active, ALT armed at 5000 ft) to show its lamps. The engine numbers are the test server's sample values, not a recording of a real flight; on the twin the right engine's number 3 cylinder is deliberately hot, to show a CHT in the caution range.
 
 ## Quick start
 
@@ -75,7 +75,7 @@ If the page was in full screen, the next page shows "Tap to return to full scree
 
 ### GFC 500
 
-Tap a mode key to engage it; armed and active modes are lit. Drag the **HDG** and **ALT SEL** knobs to turn them (the airplane follows while you drag), tap a knob for a keypad, hold it to sync to the current heading or altitude. Drag the wheel toward UP or DN to change the VS or IAS reference.
+Tap a mode key to engage it. Each mode key has a lamp like the radio stack: green when the mode is active, white (with ARM under the name) when it is armed, dark when off. TO/GA, the knobs and the pitch wheel are momentary and have no lamp. Drag the **HDG** and **ALT SEL** knobs to turn them (the airplane follows while you drag), tap a knob for a keypad, hold it to sync to the current heading or altitude. Drag the wheel toward UP or DN to change the VS or IAS reference; in VS or IAS mode the target shows in cyan under the wheel, like the heading and altitude under their knobs.
 
 ### Single engine (`/single-engine`)
 
@@ -83,7 +83,7 @@ The engine monitor for a single, on a page of its own (it used to sit beside the
 
 ### G5s (phone)
 
-Attitude on one, HSI on the other. Turn a knob by dragging on it; tap it for the menu (heading, course, altitude, baro). On the HSI, **CTR** centres the needle, and holding the knob syncs the heading bug.
+Attitude on one, HSI on the other; each bezel is labelled ATTITUDE or HSI. Turn a knob by dragging on it; tap it for the menu (heading, course, altitude, baro). On the HSI, **CTR** centres the needle, and holding the knob syncs the heading bug.
 
 ### Radio stack (`/avionics`)
 
