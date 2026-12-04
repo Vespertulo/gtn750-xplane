@@ -104,6 +104,32 @@ def check_edits(expected, failures):
     print(f"{len(expected) + 1} flight plan edits checked")
 
 
+def raw_status(method, path, headers, body=None):
+    req = urllib.request.Request(BASE + path, data=body, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return r.status
+    except urllib.error.HTTPError as e:
+        return e.code
+
+
+def check_guards(failures):
+    # DNS rebinding and cross-site requests are refused; the panel's own requests still work.
+    body = json.dumps({"action": "xpdrCode", "value": 1200}).encode()
+    cases = [
+        ("GET", "/position", {"Host": "evil.example:8751"}, None, 403),
+        ("GET", "/position", {"Host": "127.0.0.1:8751"}, None, 200),
+        ("POST", "/control", {"Content-Type": "text/plain"}, body, 403),
+        ("POST", "/control", {"Content-Type": "application/json", "Origin": "http://evil.example"}, body, 403),
+        ("POST", "/control", {"Content-Type": "application/json", "Origin": "http://127.0.0.1:8751"}, body, 204),
+    ]
+    for method, path, headers, data, want in cases:
+        got = raw_status(method, path, headers, data)
+        if got != want:
+            failures.append(f"guard {method} {path} {headers}: {got} != {want}")
+    print(f"{len(cases)} request guards checked")
+
+
 def main(binary):
     expected = json.loads((HERE / "expected.json").read_text())
     failures = []
@@ -119,6 +145,7 @@ def main(binary):
             wait()
             check_requests(expected["requests"], failures)
             check_edits(expected["edits"], failures)
+            check_guards(failures)
         finally:
             server.terminate()
             server.wait(timeout=10)

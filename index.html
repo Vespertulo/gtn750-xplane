@@ -220,7 +220,6 @@ function render() {
   } else if (page === 'Charts') {
     if(data?.airport!=='MPDA'){note('No local approach plate for this selection.');return;}
     plate('MPDA · RNP RWY 04 (LNAV)', '/mpda-rnp04.pdf');
-    plate('MPDA · VOR/DME RWY 04 · AAC SUP A-39/25', '/mpda-vor04.pdf#page=3');
   } else if (page === 'Map') {
     screen.className='mapPage';
     const view=document.createElement('div');view.className='mapView';screen.prepend(view);

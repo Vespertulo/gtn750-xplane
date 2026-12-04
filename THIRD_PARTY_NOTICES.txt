@@ -94,6 +94,17 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------
+Natural Earth map data (web/map-context.zip)
+Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.
+Public domain.
+
+------------------------------------------------------------------------
+MPDA RNP RWY 04 approach chart (web/references/mpda-rnp04.pdf)
+From the Aeronautical Information Publication of Panama, Autoridad
+Aeronautica Civil. Included for training with the panel only; not for
+navigation.
+
+------------------------------------------------------------------------
 DejaVu fonts (web/fonts/DejaVuSansCondensed*.ttf)
 
 Fonts are (c) Bitstream (see below). DejaVu changes are in public domain.

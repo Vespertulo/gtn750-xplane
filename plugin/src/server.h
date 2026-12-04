@@ -40,6 +40,7 @@ private:
     std::thread thread_, preload_;
     std::mutex control_lock_;
     std::string error_;
+    std::string pc_name_;  // this PC's network name, for the Host check
 };
 
 std::vector<std::string> local_addresses();

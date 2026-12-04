@@ -126,6 +126,42 @@ std::string mime_for(const std::string& file) {
     return "application/octet-stream";
 }
 
+// DNS rebinding: a web page elsewhere can point its own name at this PC and then read or press the panel.
+// Answer only names that belong to this PC: an IP address, localhost or the PC's own network name.
+bool trusted_host(const std::string& header, const std::string& pc_name) {
+    std::string host = header;
+    if (host.empty()) return true;  // HTTP/1.0 clients send no Host; browsers always do
+    if (host[0] == '[') {
+        auto end = host.find(']');
+        if (end == std::string::npos) return false;
+        unsigned char v6[16];
+        return inet_pton(AF_INET6, host.substr(1, end - 1).c_str(), v6) == 1;
+    }
+    auto colon = host.rfind(':');
+    if (colon != std::string::npos) host = host.substr(0, colon);
+    if (!host.empty() && host.back() == '.') host.pop_back();
+    for (auto& c : host) c = char(std::tolower((unsigned char)c));
+    unsigned char v4[4];
+    if (inet_pton(AF_INET, host.c_str(), v4) == 1 || host == "localhost") return true;
+    std::string name = pc_name;
+    for (auto& c : name) c = char(std::tolower((unsigned char)c));
+    return !name.empty() && (host == name || starts_with(host, name + "."));
+}
+
+// Cross-site requests: another web page open on the tablet or the PC must not press panel keys. The panel
+// always posts JSON from its own address; a form or a no-CORS fetch from another site cannot do both.
+bool same_origin_json(const httplib::Request& req) {
+    std::string type = req.get_header_value("Content-Type");
+    for (auto& c : type) c = char(std::tolower((unsigned char)c));
+    if (!starts_with(type, "application/json")) return false;
+    if (!req.has_header("Origin")) return true;  // scripts and tools outside a browser send none
+    std::string origin = req.get_header_value("Origin");
+    std::string host = req.get_header_value("Host");
+    for (auto* s : {&origin, &host})
+        for (auto& c : *s) c = char(std::tolower((unsigned char)c));
+    return origin == "http://" + host;
+}
+
 }  // namespace
 
 // ------------------------------------------------------------------------------------------- addresses
@@ -213,9 +249,17 @@ bool PanelServer::start() {
     // Each idle keep-alive connection holds a worker; keep them short so several displays never starve.
     http_->set_keep_alive_timeout(1);
     http_->set_keep_alive_max_count(20);
+    char name[256] = {0};
+    if (gethostname(name, sizeof name - 1) == 0) pc_name_ = name;
+    http_->set_default_headers({{"X-Content-Type-Options", "nosniff"}, {"X-Frame-Options", "DENY"}});
+    http_->set_pre_routing_handler([this](const httplib::Request& req, httplib::Response& res) {
+        if (trusted_host(req.get_header_value("Host"), pc_name_)) return httplib::Server::HandlerResponse::Unhandled;
+        send_error(res, 403, "Open the panel by this PC's IP address");
+        return httplib::Server::HandlerResponse::Handled;
+    });
     routes();
     if (!http_->bind_to_port("0.0.0.0", config_.port)) {
-        error_ = fmt("Port %d is busy. Close the program using it (for example the old Python panel server) or set another port in settings.txt, then reload plugins.", config_.port);
+        error_ = fmt("Port %d is busy. Close the program using it or set another port in settings.txt, then reload plugins.", config_.port);
         log(error_);
         http_.reset();
         return false;
@@ -334,7 +378,7 @@ void PanelServer::routes() {
                                                          "/panel.css", "/gtn.css", "/home-icons.webp", "/dto-icons.webp", "/gtn-softkeys.webp",
                                                          "/xpdr-face.webp", "/wpt-frames.webp", "/cockpit.js"};
         if (std::find(statics.begin(), statics.end(), target) != statics.end()) return file(target.substr(1));
-        if (target == "/mpda-rnp04.pdf" || target == "/mpda-vor04.pdf") return file("references" + target);
+        if (target == "/mpda-rnp04.pdf") return file("references" + target);
         if (target == "/pairing.js") {
             try {
                 std::string body = std::string("const panelOpen=") + (config_.require_key ? "false" : "true") + ";\n" + read_file(web / "pairing.js");
@@ -413,6 +457,7 @@ void PanelServer::routes() {
 
     svr.Post(".*", [this, allowed](const httplib::Request& req, httplib::Response& res) {
         if (req.target != "/control") return send_error(res, 404);
+        if (!same_origin_json(req)) return send_error(res, 403, "Use the panel page to send controls");
         if (!allowed(req)) return send_error(res, 403);
         std::string action;
         try {
