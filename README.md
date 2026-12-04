@@ -1,4 +1,4 @@
-# Garmin GTN 750, GFC 500 and G5 style panel for X-Plane 12, for Windows and Android tablets
+# Garmin GTN 750, GFC 500 and G5 style panels for X-Plane 12, for Windows and Android tablets
 
 A web panel for instrument practice at home: a GTN 750-style navigator on a tablet with a GFC 500-style autopilot controller beside it, two G5-style flight instruments on a phone, and radio stack and engine monitor pages. X-Plane 12 flies the airplane; a native X-Plane plugin serves the panel and reads and controls the airplane live.
 
