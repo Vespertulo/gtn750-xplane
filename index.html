@@ -38,7 +38,7 @@
 <button data-mode="VS" disabled>VS</button><button data-mode="ALT" disabled>ALT</button>
 <button data-target="altitude" class="dial" aria-label="Set selected altitude"><small>ALT SEL</small><i aria-hidden="true"></i><strong>—</strong></button>
 </section></aside>
-<small id="sim">Checking X-Plane…</small><p role="status" id="feedback"></p>
+<p role="status" id="feedback"></p>
 <dialog id="controls"><section id="pitchMenu"><h2>Pitch wheel reference</h2>
 <button data-target="vs" aria-label="Set vertical speed">Vertical speed <strong>—</strong></button>
 <button data-target="ias" aria-label="Set indicated airspeed">Indicated airspeed <strong>—</strong></button></section>
@@ -322,8 +322,8 @@ el('back').onclick=async()=>{
 };
 async function telemetry() {
   try { const r = await fetch('/position'); if (!r.ok) throw Error();
-    const p = await r.json(); positionFix=p;drawMap();refreshDirectTo();if(page==='Terrain')drawTerrain();refreshWptInfo();refreshNearest(p);el('sim').textContent = 'X-Plane · ' + p.lat.toFixed(3) + '°, ' + p.lon.toFixed(3) + '° · ' + p.feet + ' ft MSL';
-  } catch {positionFix=null;drawMap(); el('sim').textContent='X-Plane offline'; }
+    const p = await r.json(); positionFix=p;drawMap();refreshDirectTo();if(page==='Terrain')drawTerrain();refreshWptInfo();refreshNearest(p);
+  } catch {positionFix=null;drawMap(); }
   setTimeout(telemetry,document.hidden?1000:250);
 }
 getProcedure(localStorage.getItem('practiceAirport') || 'MPDA').then(p=>{data=p;if(page!=='Find Waypoint')render();}).catch(()=>{});
