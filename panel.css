@@ -284,9 +284,9 @@ aside .gmc{
   #engineMonitor .cylinderGroup{grid-column:2;grid-row:1/span 3;margin:0;padding:0 0 0 12px;border-top:0;border-left:1px solid #384348;min-height:0}
   #engineChart{inset:0 0 0 12px}
 }
-/* Landscape: the side column is as tall as the screen; the engine monitor takes whatever the GFC panel leaves. */
-body.landscape main{height:100%;box-sizing:border-box;grid-template-rows:auto minmax(0,1fr) auto auto}
-body.landscape #engineMonitor{min-height:0}
+/* Landscape: the side column is as tall as the screen, with the GFC panel and status lines centred in it. */
+body.landscape main{height:100%;box-sizing:border-box;grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr)}
+body.landscape main>aside{grid-row:2}body.landscape main>#sim{grid-row:3}body.landscape main>#feedback{grid-row:4}
 /* Measure the GTN at its natural height (fitPanel reads offsetHeight), not stretched to the column. */
 body.landscape .unit{align-self:start}
 
