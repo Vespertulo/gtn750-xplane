@@ -9,7 +9,7 @@ const {chromium} = require('playwright-core');
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     const base = 'http://localhost:8750';
-    const panels = [['/', 'GTN 750'], ['/g5', 'G5'], ['/avionics', 'Radios'], ['/single-engine', '1 engine'], ['/engines', '2 engines']];
+    const panels = [['/g5', 'G5'], ['/', 'GTN 750'], ['/avionics', 'Radios'], ['/single-engine', '1 engine'], ['/engines', '2 engines']];
     for (const [from] of panels) {
       for (const [to, name] of panels) {
         await page.goto(base+from);

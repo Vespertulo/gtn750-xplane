@@ -25,7 +25,7 @@ Taken with the plugin's test server, which stands in for X-Plane: a C172 parked 
 1. Install the plugin: download it (see [Install the plugin](#install-the-plugin)), then copy its `GTN750` folder into `X-Plane 12\Resources\plugins\`.
 2. Start X-Plane and load a flight.
 3. Open **Plugins → GTN 750 Panel → Show tablet addresses** and open the GTN address, such as `http://192.168.1.20:8750/`, in Chrome on the Android tablet, on the same Wi-Fi as the PC.
-4. Tap the **panel key** (bottom of the GTN's right bezel, just above the full-screen key; bottom-left corner on the other pages) to switch between the GTN 750, the G5s, the Radios, **1 engine** and **2 engines**.
+4. Tap the **panel key** (bottom of the GTN's right bezel, just above the full-screen key; bottom-left corner on the other pages) to switch between the G5s, the GTN 750, the Radios, **1 engine** and **2 engines**.
 
 ## What you need
 
@@ -54,9 +54,9 @@ Any device on your local network can control the simulator, so use the default o
 
 The bezel and screen keep the unit's native 600 × 708 pixels and scale as a whole. Landscape puts the autopilot beside the GTN; portrait puts it underneath. The engine monitor has its own page.
 
-**Switching panels.** Each page has a small panel key: on the GTN it is at the bottom of the right bezel, just above the full-screen key; on the G5, Radios, 1 engine and 2 engines pages it is in the bottom-left corner. Tap it and pick **GTN 750**, **G5**, **Radios**, **1 engine** or **2 engines**; the page you are on is outlined in blue, and a tap outside the menu closes it.
+**Switching panels.** Each page has a small panel key: on the GTN it is at the bottom of the right bezel, just above the full-screen key; on the G5, Radios, 1 engine and 2 engines pages it is in the bottom-left corner. Tap it and pick **G5**, **GTN 750**, **Radios**, **1 engine** or **2 engines**; the page you are on is outlined in blue, and a tap outside the menu closes it.
 
-<img src="docs/screenshots/panel-switcher.webp" alt="Panel menu open over the 1 engine page: GTN 750, G5, Radios, 1 engine and 2 engines, with 1 engine outlined" width="480">
+<img src="docs/screenshots/panel-switcher.webp" alt="Panel menu open over the 1 engine page: G5, GTN 750, Radios, 1 engine and 2 engines, with 1 engine outlined" width="480">
 
 If the page was in full screen, the next page shows "Tap to return to full screen", because browsers leave full screen when the page changes; one tap turns it back on. From a Home Screen icon the panel stays full screen with no extra tap.
 

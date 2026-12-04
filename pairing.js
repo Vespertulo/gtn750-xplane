@@ -36,14 +36,14 @@ function fullscreenKey(button) {
 }
 addEventListener('DOMContentLoaded', () => fullscreenKey(document.getElementById('fullscreen')));
 // Panel switcher: one small key on every page that opens a menu of the panels
-// (GTN 750 at /, G5s at /g5, radio stack at /avionics, one engine's monitor at /single-engine, every engine at /engines). The GTN has it on the bezel; the
+// (G5s at /g5, GTN 750 at /, radio stack at /avionics, one engine's monitor at /single-engine, every engine at /engines). The GTN has it on the bezel; the
 // other pages have it in the bottom-left corner, opposite the full-screen key. On the bezel it sits just
 // above the full-screen key, below Direct-To, so it stays next to full screen like on the other pages.
 // Changing page leaves browser full screen (it belongs to one page), so when it was on,
 // the new page asks for one tap to turn it back on. From the Home Screen icon there is nothing to restore.
 function panelSwitcher(fullscreenButton) {
   const doc = document, root = doc.documentElement;
-  const panels = [['/', 'GTN 750'], ['/g5', 'G5'], ['/avionics', 'Radios'], ['/single-engine', '1 engine'], ['/engines', '2 engines']];
+  const panels = [['/g5', 'G5'], ['/', 'GTN 750'], ['/avionics', 'Radios'], ['/single-engine', '1 engine'], ['/engines', '2 engines']];
   const here = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
   const enter = root.requestFullscreen || root.webkitRequestFullscreen;
   const active = () => doc.fullscreenElement || doc.webkitFullscreenElement;
