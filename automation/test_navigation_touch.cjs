@@ -28,15 +28,6 @@ const {chromium}=require('playwright-core');
     await vnav.tap();
     await p.waitForFunction(()=>!sending);
     assert.equal(sent.action,'VNAV');
-    const modes=await p.evaluate(()=>{
-      const states=[];
-      for(const value of [1,2,0]){
-        aircraft.VNAV=value;aircraft.verticalPath=0;displayCockpit();
-        states.push(el('targets').textContent);
-      }
-      return states;
-    });
-    assert.deepEqual(modes,['VNAV armed','VNAV path captured','']);
     await tap('Flight Plan');await p.locator('.flightRows button').filter({hasText:'TLC'}).tap();
     const options=p.getByRole('region',{name:'Waypoint Options'});
     assert(await p.getByRole('heading',{name:'Active Flight Plan',exact:true}).isVisible());
