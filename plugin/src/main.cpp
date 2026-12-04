@@ -88,6 +88,7 @@ void build_window_lines() {
         window_lines.push_back(fmt("   GTN 750:   http://%s:%d/", a.c_str(), port));
         window_lines.push_back(fmt("   G5s:          http://%s:%d/g5", a.c_str(), port));
         window_lines.push_back(fmt("   Radios:     http://%s:%d/avionics", a.c_str(), port));
+        window_lines.push_back(fmt("   Engines:   http://%s:%d/engines", a.c_str(), port));
         window_lines.push_back("");
     }
     if (server->config().require_key) window_lines.push_back("Controls need pairing: open http://localhost:" + std::to_string(port) + "/pair on this PC.");
@@ -161,7 +162,7 @@ float flight_loop(float, float, int, void*) {
 PLUGIN_API int XPluginStart(char* name, char* sig, char* desc) {
     std::strcpy(name, "GTN 750 Panel");
     std::strcpy(sig, "vespertulo.gtn750.panel");
-    std::strcpy(desc, "Serves the GTN 750, G5 and radio panels to tablets and phones on the local network.");
+    std::strcpy(desc, "Serves the GTN 750, G5, radio and engine panels to tablets and phones on the local network.");
     XPLMEnableFeature("XPLM_USE_NATIVE_PATHS", 1);
 #ifdef _WIN32
     WSADATA wsa;
@@ -210,8 +211,8 @@ PLUGIN_API int XPluginEnable() {
     if (server->start()) {
         log(std::string("Version ") + GTN750_VERSION + ". Panel running on port " + std::to_string(config.port) + ". Web files: " + u8string(config.web));
         for (auto& a : local_addresses())
-            log(fmt("  GTN 750: http://%s:%d/   G5s: http://%s:%d/g5   Radios: http://%s:%d/avionics", a.c_str(), config.port, a.c_str(),
-                    config.port, a.c_str(), config.port));
+            log(fmt("  GTN 750: http://%s:%d/   G5s: http://%s:%d/g5   Radios: http://%s:%d/avionics   Engines: http://%s:%d/engines",
+                    a.c_str(), config.port, a.c_str(), config.port, a.c_str(), config.port, a.c_str(), config.port));
     }
     return 1;
 }
