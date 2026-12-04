@@ -70,7 +70,7 @@ aside .gmc{
 .gmc .dial,.gmc #pitchWheel{display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;border:0;box-shadow:none;gap:2px}
 .gmc .dial small,.gmc #pitchWheel small{font-size:clamp(9px,1.5vw,12px);color:#dedee0}
 .gmc .dial i{height:48px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 48% 50%,#363638 40%,#454547 59%,#242425 67%,#626265 72%,#19191a 78%);box-shadow:1px 2px 4px #101010}
-.gmc .dial strong,#pitchMenu strong{font-size:12px;color:var(--cyan)}
+.gmc .dial strong,#pitchMenu strong,#pitchTarget{font-size:12px;color:var(--cyan)}#pitchTarget{min-height:1.2em;max-width:100%;text-align:center;line-height:1.1}
 #pitchWheel{grid-area:wheel}#pitchWheel i{width:21px;height:70%;border:2px solid #101112;border-radius:4px;background:repeating-linear-gradient(0deg,#303033 0 2px,#505055 2px 3px,#212123 3px 5px);box-shadow:inset 4px 0 5px #121214}
 .gmc .lvl{background:#1295aa;color:#cfdee0}.gmc button:disabled:not([data-mode]){opacity:.64}
 #pitchMenu button{min-width:44%;margin-top:12px}#pitchMenu strong{display:block}

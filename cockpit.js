@@ -99,6 +99,8 @@ function displayCockpit() {
   live.replaceChildren(...(aircraft?[[aircraft.CDI>=2&&aircraft.gpsFix?phase:'','phase'],[aircraft.seq===2?'SUSP':aircraft.seq===1?'OBS':'','mode'],
     [source||'—',aircraft.CDI<2?'vloc':'gps'],[page==='Map'?'':shownFix(aircraft.gpsFix)||'','fix']]:[]).filter(([t])=>t).map(([t,c])=>{
       const s=document.createElement('span');s.textContent=t;s.className=c;return s;}));
+  // The pitch wheel shows the target it is driving: VS in VS mode, IAS in IAS mode.
+  el('pitchTarget').textContent=aircraft?.VS===2?(v=>(v>0?'+':'')+v+' fpm')(Math.round(shownTarget('vs'))):aircraft?.IAS===2?formatReference('ias',shownTarget('ias')):'';
   for(const b of document.querySelectorAll('[data-target]')){
     const k=b.dataset.target;
     b.querySelector('strong').textContent=aircraft?formatReference(k,shownTarget(k)):'—';
