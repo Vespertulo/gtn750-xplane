@@ -2,7 +2,7 @@
 
 A web panel for instrument practice at home: a GTN 750-style navigator on a tablet with a GFC 500-style autopilot controller and an engine monitor beside it, and two G5-style flight instruments on a phone. X-Plane 12 flies the airplane; a native X-Plane plugin serves the panel and reads and controls the airplane live.
 
-> **This fork runs on Windows and is used with an Android tablet.** It is based on [arturodz/gtn750-xplane](https://github.com/arturodz/gtn750-xplane) by Arturo Díaz, which was written for a **Mac** with an **iPad** and an iPhone. All the panel itself is his work; this fork replaces the original Python bridge with a native Windows plugin for X-Plane, opens it to any aircraft with an X-Plane GPS, and adds a radio stack page and what it takes to use the panel from Chrome on an Android tablet or phone. On a Mac, use the original project.
+> **This fork runs on Windows and is used with an Android tablet.** It is based on [arturodz/gtn750-xplane](https://github.com/arturodz/gtn750-xplane) by Arturo Díaz, which was written for a **Mac** with an **iPad** and an iPhone. All the panel itself is his work; this fork replaces the original Python bridge with a native Windows plugin for X-Plane, opens it to any aircraft with an X-Plane GPS, and adds a radio stack page, an engine page for twins and what it takes to use the panel from Chrome on an Android tablet or phone. On a Mac, use the original project.
 
 **Unofficial.** A personal training aid for home simulator use, built for my own IFR training. It is not affiliated with, endorsed by or derived from the software of Garmin Ltd. or J.P. Instruments. GTN, GFC and G5 are Garmin trademarks and EDM is a J.P. Instruments trademark. Not for real-world navigation.
 
@@ -12,18 +12,18 @@ A web panel for instrument practice at home: a GTN 750-style navigator on a tabl
 
 | GTN 750, portrait tablet | G5s, phone | Radio stack, landscape tablet |
 |---|---|---|
-| <img src="docs/screenshots/gtn-tablet-portrait.webp" alt="GTN 750 with the GFC 500 and engine monitor underneath, portrait tablet" width="260"> | <img src="docs/screenshots/g5-phone.webp" alt="G5 attitude and HSI on a phone" width="160"> | <img src="docs/screenshots/radios-tablet-landscape.webp" alt="Radio stack: audio panel, COM/NAV, DME, transponder and ADF" width="400"> |
+| <img src="docs/screenshots/gtn-tablet-portrait.webp" alt="GTN 750 with the GFC 500 and engine monitor underneath, portrait tablet" width="260"> | <img src="docs/screenshots/g5-phone.webp" alt="G5 attitude and HSI on a phone" width="160"> | <img src="docs/screenshots/radios-tablet-landscape.webp" alt="Radio stack: audio panel and COM/NAV on the left; DME, transponder in ALT and ADF on the right" width="400"> |
 
-![Engine panel for a turbocharged twin: RPM, MAP, fuel flow, fuel and oil pressure, oil temperature, CHT, EGT and TIT per engine, cylinders, fuel tanks and electrics](docs/screenshots/engines-tablet-landscape.webp)
+![Engines page for a turbocharged twin: RPM, MAP, fuel flow, fuel and oil pressure, oil temperature, CHT, EGT and TIT with a left and a right bar each, the six cylinders of each engine, four fuel tanks and electrics](docs/screenshots/engines-tablet-landscape.webp)
 
-Taken from version 0.1.0 with the plugin's test server (a parked C172 near David, Panama, without X-Plane), so speed and most engine values read zero or dashes. The engine panel shows the test server's sample twin.
+Taken with the plugin's test server, which stands in for X-Plane: a C172 parked near David, Panama, for the GTN, G5s and radios, and a sample turbocharged six-cylinder twin for the Engines page. Because the airplane is parked, speed reads zero, the map has no flight plan and the transponder reports flight level 000. The engine numbers are the test server's sample values, not a recording of a real flight; on the twin the right engine's number 3 cylinder is deliberately hot, to show a CHT in the caution range.
 
 ## Quick start
 
 1. Install the plugin: download it (see [Install the plugin](#install-the-plugin)), then copy its `GTN750` folder into `X-Plane 12\Resources\plugins\`.
 2. Start X-Plane and load a flight.
 3. Open **Plugins → GTN 750 Panel → Show tablet addresses** and open the GTN address, such as `http://192.168.1.20:8750/`, in Chrome on the Android tablet, on the same Wi-Fi as the PC.
-4. Tap the **panel key** (right bezel of the GTN, between HOME and D➜) to switch between the GTN 750, the G5s, the Radios and the Engines.
+4. Tap the **panel key** (right bezel of the GTN, between HOME and D➜; bottom-left corner on the other pages) to switch between the GTN 750, the G5s, the Radios and the Engines.
 
 ## What you need
 
@@ -45,15 +45,19 @@ Taken from version 0.1.0 with the plugin's test server (a parked C172 near David
 ## Run
 
 1. Start X-Plane and load a flight in any aircraft whose GPS X-Plane runs (the **Cessna 172 SP G1000** is the most tested).
-2. Open **Plugins → GTN 750 Panel → Show tablet addresses**. It lists the GTN 750, G5s and Radios addresses, such as `http://192.168.1.20:8750/`.
-3. Open the GTN address in Chrome on the Android tablet, and the G5s address on the phone. If Windows asks whether X-Plane may use the network, allow **private networks**.
+2. Open **Plugins → GTN 750 Panel → Show tablet addresses**. It lists the GTN 750, G5s, Radios and Engines addresses, such as `http://192.168.1.20:8750/`.
+3. Open the GTN address in Chrome on the Android tablet, and the G5s address on the phone. On a twin, a second tablet or phone can stay on the Engines address. If Windows asks whether X-Plane may use the network, allow **private networks**.
 4. For a full screen, tap the full-screen key at the bottom of the GTN bezel (bottom right on the G5 page); tap it again to leave. Or in Chrome open the ⋮ menu → **Add to Home screen** and open the panel from that icon, which starts it full screen every time.
 
 Any device on your local network can control the simulator. To require a key instead, copy `settings-example.txt` in the `GTN750` folder to `settings.txt` and set `require_key=1` (the port can be changed there too). Then open `http://localhost:8750/pair` in a browser on the PC and open the address it shows on each device. X-Plane's `Log.txt` has the plugin's messages, on lines starting with `GTN750`.
 
 The bezel and screen keep the unit's native 600 × 708 pixels and scale as a whole. Landscape puts the autopilot and engine monitor in a column beside the GTN; portrait puts them underneath.
 
-**Switching panels.** Each page has a small panel key: on the GTN it is on the right bezel between HOME and D➜, on the G5 and radio pages it is in the bottom-left corner. Tap it and pick GTN 750, G5 or Radios. If the page was in full screen, the next page shows "Tap to return to full screen", because browsers leave full screen when the page changes; one tap turns it back on. From a Home Screen icon the panel stays full screen with no extra tap.
+**Switching panels.** Each page has a small panel key: on the GTN it is on the right bezel between HOME and D➜, on the G5, Radios and Engines pages it is in the bottom-left corner. Tap it and pick **GTN 750**, **G5**, **Radios** or **Engines**; the page you are on is outlined in blue, and a tap outside the menu closes it.
+
+<img src="docs/screenshots/panel-switcher.webp" alt="Panel menu open over the Engines page: GTN 750, G5, Radios and Engines, with Engines outlined" width="480">
+
+ If the page was in full screen, the next page shows "Tap to return to full screen", because browsers leave full screen when the page changes; one tap turns it back on. From a Home Screen icon the panel stays full screen with no extra tap.
 
 ## Using it
 
@@ -72,9 +76,9 @@ The bezel and screen keep the unit's native 600 × 708 pixels and scale as a who
 
 Tap a mode key to engage it; armed and active modes are lit. Drag the **HDG** and **ALT SEL** knobs to turn them (the airplane follows while you drag), tap a knob for a keypad, hold it to sync to the current heading or altitude. Drag the wheel toward UP or DN to change the VS or IAS reference.
 
-### Engine monitor
+### Engine monitor (beside the GTN)
 
-RPM and manifold pressure dials, EGT and CHT bars per cylinder with the CHT limit, oil and fuel flow gauges, and fuel used, remaining and endurance. Tap a cylinder to select it. Limits come from the aircraft loaded in X-Plane. A TIT column appears on turbocharged engines.
+The engine monitor under or beside the GTN shows one engine: RPM and manifold pressure dials, EGT and CHT bars per cylinder with the CHT limit, oil and fuel flow gauges, and fuel used, remaining and endurance. Tap a cylinder to select it. Limits come from the aircraft loaded in X-Plane. A TIT column appears on turbocharged engines. For a twin, use the [Engines page](#engines-engines), which shows both engines side by side.
 
 ### G5s (phone)
 
@@ -82,19 +86,19 @@ Attitude on one, HSI on the other. Turn a knob by dragging on it; tap it for the
 
 ### Radio stack (`/avionics`)
 
-An original, generic radio stack for X-Plane's standard radios, whichever aircraft is loaded:
+An original, generic radio stack for X-Plane's standard radios, whichever aircraft is loaded. On a landscape tablet the audio panel and the two COM/NAV radios are on the left, each with its COM knob on the left and NAV knob on the right; the DME, transponder and ADF are on the right, in that order. A green lamp on a key shows that it is on or selected.
 
 - **Audio panel**: COM 1 MIC / COM 2 MIC choose the transmitter; COM 1, COM 2, NAV 1, NAV 2, ADF, DME and MKR toggle what you hear. The O, M and I lamps light over marker beacons.
 - **COM / NAV**: the knobs tune the standby frequency. Tap or hold the outer ring for MHz and the center for kHz; the left half goes down, the right half up (a mouse wheel turns kHz, Shift+wheel MHz). Tap a standby frequency to type it. **⇄** swaps active and standby. Under NAV active is the station identifier when one is received.
-- **Transponder**: OFF / SBY / ON / ALT, four digit keys for the code (CLR deletes a digit), VFR for 1200 and IDENT. In ALT the window shows the pressure altitude being reported.
-- **DME**: N1 / N2 picks the receiver, FREQ / GS/T picks what the window shows next to the distance (the NAV frequency, or ground speed and minutes to the station).
-- **ADF**: ON/OFF, ADF (antenna or ADF mode), BFO, FRQ ⇄ to swap, FLT/ET for the flight and elapsed timers and SET/RST to restart the elapsed timer. The knob tunes the standby in 10 kHz (ring) and 1 kHz (center) steps; tap the standby to type it.
+- **Transponder**: OFF / SBY / ON / ALT (SBY, ON and ALT light green when selected), four digit keys for the code (CLR deletes a digit), VFR for 1200 and IDENT. In ALT the window shows the pressure altitude being reported.
+- **DME**: N1 / N2 picks the receiver and FREQ / GS/T picks what the window shows next to the distance (the NAV frequency, or ground speed and minutes to the station).
+- **ADF**: ON/OFF, ADF (antenna or ADF mode; both light green when on), BFO, FRQ ⇄ to swap, FLT/ET for the flight and elapsed timers and SET/RST to restart the elapsed timer. The knob tunes the standby in 10 kHz (ring) and 1 kHz (center) steps; tap the standby to type it.
 
 Tap the status line at the bottom for these hints on the tablet.
 
 ### Engines (`/engines`)
 
-An original, generic engine panel for piston singles and twins (it was made with the Baron 58 and the Navajo Chieftain in mind). It is read only.
+An original, generic engine panel for piston singles and twins (it was made with the Baron 58 and the Navajo Chieftain in mind). It is read only, fits a phone or tablet in either orientation without scrolling, and opens at `http://<PC address>:8750/engines` or from the panel key.
 
 - One card per reading: **RPM**, **MAP**, **FF** (GPH), **FUEL P** (when the aircraft has it), **OIL P**, **OIL T**, **CHT** (hottest cylinder), **EGT** (hottest cylinder) and **TIT** on turbocharged engines. Each card has one bar per engine: **L** and **R** on a twin, numbered on three or more, a single bar on a single.
 - The coloured strip beside each bar shows the aircraft's limits from Plane Maker (green, yellow, red). A reading turns yellow in a caution range and red past a limit. Low limits (oil pressure) are ignored while that engine is stopped.
@@ -102,7 +106,7 @@ An original, generic engine panel for piston singles and twins (it was made with
 - **Fuel**: every tank by side (L/R, IN/OUT when a side has two), remaining, used, total flow and endurance at the current flow, in US gallons (6 lb/gal).
 - **Elec**: bus volts, each generator's amps and the outside air temperature.
 
-Everything comes from X-Plane's standard engine datarefs, so add-ons that draw their own gauges from custom datarefs can differ from their cockpit.
+Tap the status line at the bottom for a summary of what was detected (for example "2 engines, 6 cylinders each, turbocharged"). Everything comes from X-Plane's standard engine datarefs, so add-ons that draw their own gauges from custom datarefs can differ from their cockpit.
 
 ## Navigation data
 
