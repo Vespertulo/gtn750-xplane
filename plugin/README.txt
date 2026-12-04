@@ -13,7 +13,7 @@ Install
 4. Menu Plugins > GTN 750 Panel > Show tablet addresses. Open the addresses it
    shows on the tablet (GTN) and on the phone (/g5).
    The panel key on each page switches to the G5s, Radios (/avionics),
-   Single engine (/single-engine) and Engines (/engines).
+   1 engine (/single-engine) and 2 engines (/engines).
    If Windows asks whether X-Plane may use the network, allow private networks.
 
 Settings: copy settings-example.txt to settings.txt and edit it.
