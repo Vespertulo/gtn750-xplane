@@ -9,7 +9,7 @@ const {chromium} = require('playwright-core');
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     const base = 'http://localhost:8750';
-    const panels = [['/', 'GTN 750'], ['/g5', 'G5'], ['/avionics', 'Radios'], ['/engines', 'Engines']];
+    const panels = [['/', 'GTN 750'], ['/g5', 'G5'], ['/avionics', 'Radios'], ['/single-engine', 'Single engine'], ['/engines', 'Engines']];
     for (const [from] of panels) {
       for (const [to, name] of panels) {
         await page.goto(base+from);
@@ -33,7 +33,7 @@ const {chromium} = require('playwright-core');
     // The key does not make any page scroll.
     for (const size of [{width:800,height:1280},{width:1280,height:800},{width:412,height:915}]) {
       await page.setViewportSize(size);
-      for (const path of ['/g5', '/avionics', '/engines']) {
+      for (const path of ['/g5', '/avionics', '/single-engine', '/engines']) {
         await page.goto(base+path);
         const fits = await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth);
         assert(fits, path+' scrolls at '+size.width+'x'+size.height);

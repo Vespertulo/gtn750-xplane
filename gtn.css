@@ -9,11 +9,11 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 input{-webkit-user-select:text;user-select:text}
 main{width:auto;max-width:none;padding:6px;display:grid;gap:6px;justify-content:center;align-content:start;grid-template-columns:minmax(0,max-content)}
-main>aside,main>#engineMonitor{margin-top:0}
+main>aside{margin-top:0}
 body.landscape main{grid-template-columns:max-content minmax(330px,540px)}
 body.landscape main>*{grid-column:2}
 body.landscape .unit{grid-column:1;grid-row:1/span 6}
-main>aside,#engineMonitor{container-type:inline-size}
+main>aside{container-type:inline-size}
 
 .unit{--green:#22e222;--cyan:#1fe4f4;width:max-content;padding:12px 84px 14px 12px;font-family:GTN,Arial,sans-serif;justify-self:center}
 .display{box-sizing:content-box;width:600px!important;height:708px!important;aspect-ratio:auto!important;background:#2b2e3a}

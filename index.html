@@ -38,31 +38,6 @@
 <button data-mode="VS" disabled>VS</button><button data-mode="ALT" disabled>ALT</button>
 <button data-target="altitude" class="dial" aria-label="Set selected altitude"><small>ALT SEL</small><i aria-hidden="true"></i><strong>—</strong></button>
 </section></aside>
-<section id="engineMonitor" aria-label="Engine monitor"><div class="engineBody">
-  <div class="engineTop">
-    <div class="powerGroup"><h2>Engine 1 <button type="button" id="showEngineLimits" aria-haspopup="dialog">Limits</button></h2><dl id="enginePower"></dl></div>
-    <div class="cylinderGroup">
-      <div id="engineChart" aria-hidden="true">
-        <h2 class="chartHead">Cylinders °F <span id="egtDif">DIF —</span></h2>
-        <b class="axisTag egt">EGT</b><div class="axis egt"><span>1700</span><span>1350</span><span>1000</span></div>
-        <b class="axisTag cht">CHT</b><b class="axisTag num">CYL</b>
-        <div class="axis cht"><span>500</span><span>300</span><span>100</span><b id="chtLimit"></b></div>
-        <div class="selRead"><span class="egt">EGT <b id="selegt">—</b></span><span class="cht">CHT <b id="selcht">—</b></span></div>
-      </div>
-      <table id="cylinders" aria-label="Cylinder temperatures in degrees Fahrenheit">
-        <thead><tr><th scope="row">CYL °F</th></tr></thead>
-        <tbody><tr><th scope="row">EGT</th></tr><tr><th scope="row">CHT</th></tr></tbody>
-      </table>
-    </div>
-  </div>
-  <dl id="engineSystems" aria-label="Oil, electrical and outside air readings"></dl>
-  <dl id="engineFuel" aria-label="Fuel computer"></dl>
-</div></section>
-</section>
-<dialog id="engineLimits" aria-labelledby="limitsTitle"><h2 id="limitsTitle">Engine 1 · Model limits</h2>
-<p>Instrument markings from the aircraft loaded in X-Plane.</p>
-<table><thead><tr><th>Reading</th><th>Yellow</th><th>Red</th></tr></thead><tbody id="engineLimitRows"></tbody></table>
-<p id="engineNoLimits"></p><form method="dialog"><button>Back</button></form></dialog>
 <small id="sim">Checking X-Plane…</small><p role="status" id="feedback"></p>
 <dialog id="controls"><section id="pitchMenu"><h2>Pitch wheel reference</h2>
 <button data-target="vs" aria-label="Set vertical speed">Vertical speed <strong>—</strong></button>
@@ -365,12 +340,11 @@ el('screen').addEventListener('scroll',updatePager,true);
 // The screen keeps its 600 × 708 pixels; the whole unit scales to the space the device leaves.
 // In full screen (or from the Home Screen icon) the page must not scroll: if the side column still
 // overflows, the whole panel shrinks until everything fits the screen.
-// How much the panel exceeds the screen (1 = fits): the page itself, plus engine readings spilling out of their box.
+// How much the panel exceeds the screen (1 = fits).
 function panelOverflow(){
-  const r=document.documentElement,em=document.getElementById('engineMonitor'),z=parseFloat(getComputedStyle(document.querySelector('main')).zoom)||1;
+  const r=document.documentElement;
   r.classList.remove('fit');const h=r.scrollHeight,w=r.scrollWidth;r.classList.add('fit');
-  const spill=em?Math.max(0,em.scrollHeight-em.clientHeight)*z:0;
-  return Math.max((Math.max(h,innerHeight)+spill)/innerHeight,w/innerWidth);
+  return Math.max(Math.max(h,innerHeight)/innerHeight,w/innerWidth);
 }
 function fitPanel(){
   const doc=document,root=doc.documentElement,main=doc.querySelector('main'),unit=doc.querySelector('.unit');
@@ -384,7 +358,9 @@ function fitPanel(){
     main.style.zoom=z===1?'':z;main.style.height=full&&landscape&&z<1?h0+'px':'';
     unit.style.zoom=1;
     const w=unit.offsetWidth,h=unit.offsetHeight;
-    unit.style.zoom=Math.max(.4,landscape?Math.min((h0-12)/h,(w0-354)/w):Math.min((w0-12)/w,Math.max(.5,(h0-424)/h)));
+    // Portrait leaves room underneath for the autopilot and the status lines.
+    const below=landscape?0:[...main.children].filter(n=>n!==unit&&n.offsetParent&&n.offsetHeight).reduce((s,n)=>s+n.offsetHeight+6,12);
+    unit.style.zoom=Math.max(.4,landscape?Math.min((h0-12)/h,(w0-354)/w):Math.min((w0-12)/w,Math.max(.5,(h0-below)/h)));
     if(!full)break;
     const over=panelOverflow();
     if(over<=1.002)break;

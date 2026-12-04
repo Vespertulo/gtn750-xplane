@@ -1,6 +1,6 @@
 # Garmin GTN 750, GFC 500 and G5 style panel for X-Plane 12, for Windows and Android tablets
 
-A web panel for instrument practice at home: a GTN 750-style navigator on a tablet with a GFC 500-style autopilot controller and an engine monitor beside it, and two G5-style flight instruments on a phone. X-Plane 12 flies the airplane; a native X-Plane plugin serves the panel and reads and controls the airplane live.
+A web panel for instrument practice at home: a GTN 750-style navigator on a tablet with a GFC 500-style autopilot controller beside it, two G5-style flight instruments on a phone, and radio stack and engine monitor pages. X-Plane 12 flies the airplane; a native X-Plane plugin serves the panel and reads and controls the airplane live.
 
 > **This fork runs on Windows and is used with an Android tablet.** It is based on [arturodz/gtn750-xplane](https://github.com/arturodz/gtn750-xplane) by Arturo Díaz, which was written for a **Mac** with an **iPad** and an iPhone. All the panel itself is his work; this fork replaces the original Python bridge with a native Windows plugin for X-Plane, opens it to any aircraft with an X-Plane GPS, and adds a radio stack page, an engine page for twins and what it takes to use the panel from Chrome on an Android tablet or phone. On a Mac, use the original project.
 
@@ -8,27 +8,29 @@ A web panel for instrument practice at home: a GTN 750-style navigator on a tabl
 
 ## Screenshots
 
-![GTN 750 map with the GFC 500 and engine monitor on a landscape tablet](docs/screenshots/gtn-tablet-landscape.webp)
+![GTN 750 map with the GFC 500 beside it on a landscape tablet](docs/screenshots/gtn-tablet-landscape.webp)
 
 | GTN 750, portrait tablet | G5s, phone | Radio stack, landscape tablet |
 |---|---|---|
-| <img src="docs/screenshots/gtn-tablet-portrait.webp" alt="GTN 750 with the GFC 500 and engine monitor underneath, portrait tablet" width="260"> | <img src="docs/screenshots/g5-phone.webp" alt="G5 attitude and HSI on a phone" width="160"> | <img src="docs/screenshots/radios-tablet-landscape.webp" alt="Radio stack: audio panel and COM/NAV on the left; DME, transponder in ALT and ADF on the right" width="400"> |
+| <img src="docs/screenshots/gtn-tablet-portrait.webp" alt="GTN 750 with the GFC 500 underneath, portrait tablet" width="260"> | <img src="docs/screenshots/g5-phone.webp" alt="G5 attitude and HSI on a phone" width="160"> | <img src="docs/screenshots/radios-tablet-landscape.webp" alt="Radio stack: audio panel and COM/NAV on the left; DME, transponder in ALT and ADF on the right" width="400"> |
+
+![Single-engine monitor on a landscape tablet: MAP and RPM dials, EGT and CHT bars for four cylinders with cylinder 4 the hottest, oil pressure, oil temperature and fuel flow gauges, and bus, battery, fuel used, remaining and endurance](docs/screenshots/single-engine-tablet-landscape.webp)
 
 ![Engines page for a turbocharged twin: RPM, MAP, fuel flow, fuel and oil pressure, oil temperature, CHT, EGT and TIT with a left and a right bar each, the six cylinders of each engine, four fuel tanks and electrics](docs/screenshots/engines-tablet-landscape.webp)
 
-Taken with the plugin's test server, which stands in for X-Plane: a C172 parked near David, Panama, for the GTN, G5s and radios, and a sample turbocharged six-cylinder twin for the Engines page. Because the airplane is parked, speed reads zero, the map has no flight plan and the transponder reports flight level 000. The engine numbers are the test server's sample values, not a recording of a real flight; on the twin the right engine's number 3 cylinder is deliberately hot, to show a CHT in the caution range.
+Taken with the plugin's test server, which stands in for X-Plane: a C172 parked near David, Panama, for the GTN, G5s, radios and single-engine monitor, and a sample turbocharged six-cylinder twin for the Engines page. Because the airplane is parked, speed reads zero, the map has no flight plan and the transponder reports flight level 000. The engine numbers are the test server's sample values, not a recording of a real flight; on the twin the right engine's number 3 cylinder is deliberately hot, to show a CHT in the caution range.
 
 ## Quick start
 
 1. Install the plugin: download it (see [Install the plugin](#install-the-plugin)), then copy its `GTN750` folder into `X-Plane 12\Resources\plugins\`.
 2. Start X-Plane and load a flight.
 3. Open **Plugins → GTN 750 Panel → Show tablet addresses** and open the GTN address, such as `http://192.168.1.20:8750/`, in Chrome on the Android tablet, on the same Wi-Fi as the PC.
-4. Tap the **panel key** (bottom of the GTN's right bezel, just above the full-screen key; bottom-left corner on the other pages) to switch between the GTN 750, the G5s, the Radios and the Engines.
+4. Tap the **panel key** (bottom of the GTN's right bezel, just above the full-screen key; bottom-left corner on the other pages) to switch between the GTN 750, the G5s, the Radios, the Single engine monitor and the Engines.
 
 ## What you need
 
 - A **Windows** PC running **X-Plane 12.1 or later**. Any aircraft whose GPS X-Plane runs itself works: the default G1000 aircraft, the steam-gauge ones with a GNS 430/530, and FMS aircraft. Add-ons with their own avionics (a third-party GTN or G1000) may not take the flight plan. The Laminar Cessna 172 SP G1000 is the most tested.
-- An **Android tablet** for the GTN, autopilot and engine monitor, and optionally a phone for the two G5s, on the same Wi-Fi as the PC. Chrome on Android works; so does any modern browser, including one on the PC itself, or an iPad and iPhone as in the original.
+- An **Android tablet** for the GTN and autopilot (and the engine pages), and optionally a phone for the two G5s, on the same Wi-Fi as the PC. Chrome on Android works; so does any modern browser, including one on the PC itself, or an iPad and iPhone as in the original.
 - Optional: current navigation data in X-Plane (for example a Navigraph subscription installed with their FMS Data Manager). Without it you get the older cycle that ships with X-Plane.
 
 ## Install the plugin
@@ -44,17 +46,17 @@ Taken with the plugin's test server, which stands in for X-Plane: a C172 parked 
 ## Run
 
 1. Start X-Plane and load a flight in any aircraft whose GPS X-Plane runs (the **Cessna 172 SP G1000** is the most tested).
-2. Open **Plugins → GTN 750 Panel → Show tablet addresses**. It lists the GTN 750, G5s, Radios and Engines addresses, such as `http://192.168.1.20:8750/`.
-3. Open the GTN address in Chrome on the Android tablet, and the G5s address on the phone. On a twin, a second tablet or phone can stay on the Engines address. If Windows asks whether X-Plane may use the network, allow **private networks**.
+2. Open **Plugins → GTN 750 Panel → Show tablet addresses**. It lists the GTN 750, G5s, Radios, Single engine and Engines addresses, such as `http://192.168.1.20:8750/`.
+3. Open the GTN address in Chrome on the Android tablet, and the G5s address on the phone. A second tablet or phone can stay on the Single engine address (or Engines on a twin). If Windows asks whether X-Plane may use the network, allow **private networks**.
 4. For a full screen, tap the full-screen key at the bottom of the GTN bezel (bottom right on the G5 page); tap it again to leave. Or in Chrome open the ⋮ menu → **Add to Home screen** and open the panel from that icon, which starts it full screen every time.
 
 Any device on your local network can control the simulator, so use the default on a home network you trust; on shared or public Wi-Fi, require a key. The plugin only answers when it is opened by the PC's IP address or network name, and it ignores button presses sent by other websites. To require a key, copy `settings-example.txt` in the `GTN750` folder to `settings.txt` and set `require_key=1` (the port can be changed there too). Then open `http://localhost:8750/pair` in a browser on the PC and open the address it shows on each device. X-Plane's `Log.txt` has the plugin's messages, on lines starting with `GTN750`.
 
-The bezel and screen keep the unit's native 600 × 708 pixels and scale as a whole. Landscape puts the autopilot and engine monitor in a column beside the GTN; portrait puts them underneath.
+The bezel and screen keep the unit's native 600 × 708 pixels and scale as a whole. Landscape puts the autopilot beside the GTN; portrait puts it underneath. The engine monitor has its own page.
 
-**Switching panels.** Each page has a small panel key: on the GTN it is at the bottom of the right bezel, just above the full-screen key; on the G5, Radios and Engines pages it is in the bottom-left corner. Tap it and pick **GTN 750**, **G5**, **Radios** or **Engines**; the page you are on is outlined in blue, and a tap outside the menu closes it.
+**Switching panels.** Each page has a small panel key: on the GTN it is at the bottom of the right bezel, just above the full-screen key; on the G5, Radios, Single engine and Engines pages it is in the bottom-left corner. Tap it and pick **GTN 750**, **G5**, **Radios**, **Single engine** or **Engines**; the page you are on is outlined in blue, and a tap outside the menu closes it.
 
-<img src="docs/screenshots/panel-switcher.webp" alt="Panel menu open over the Engines page: GTN 750, G5, Radios and Engines, with Engines outlined" width="480">
+<img src="docs/screenshots/panel-switcher.webp" alt="Panel menu open over the Single engine page: GTN 750, G5, Radios, Single engine and Engines, with Single engine outlined" width="480">
 
 If the page was in full screen, the next page shows "Tap to return to full screen", because browsers leave full screen when the page changes; one tap turns it back on. From a Home Screen icon the panel stays full screen with no extra tap.
 
@@ -75,9 +77,9 @@ If the page was in full screen, the next page shows "Tap to return to full scree
 
 Tap a mode key to engage it; armed and active modes are lit. Drag the **HDG** and **ALT SEL** knobs to turn them (the airplane follows while you drag), tap a knob for a keypad, hold it to sync to the current heading or altitude. Drag the wheel toward UP or DN to change the VS or IAS reference.
 
-### Engine monitor (beside the GTN)
+### Single engine (`/single-engine`)
 
-The engine monitor under or beside the GTN shows one engine: RPM and manifold pressure dials, EGT and CHT bars per cylinder with the CHT limit, oil and fuel flow gauges, and fuel used, remaining and endurance. Tap a cylinder to select it. Limits come from the aircraft loaded in X-Plane. A TIT column appears on turbocharged engines. For a twin, use the [Engines page](#engines-engines), which shows both engines side by side.
+The engine monitor for a single, on a page of its own (it used to sit beside the GTN), at `http://<PC address>:8750/single-engine` or from the panel key. It shows one engine: RPM and manifold pressure dials, EGT and CHT bars per cylinder with the CHT limit, oil and fuel flow gauges, and fuel used, remaining and endurance. Tap a cylinder to select it. Limits come from the aircraft loaded in X-Plane. A TIT column appears on turbocharged engines. For a twin, use the [Engines page](#engines-engines), which shows both engines side by side. The page fills a phone or tablet in either orientation without scrolling.
 
 ### G5s (phone)
 
@@ -134,6 +136,7 @@ NODE_PATH=<folder with playwright-core> node automation/test_navigation_touch.cj
 NODE_PATH=<folder with playwright-core> node automation/test_g5.cjs
 NODE_PATH=<folder with playwright-core> node automation/test_switcher.cjs
 NODE_PATH=<folder with playwright-core> node automation/test_engines.cjs
+NODE_PATH=<folder with playwright-core> node automation/test_single_engine.cjs
 ```
 
 `automation/test_avionics.cjs` changes the radios, so it only runs against the plugin's test server (`GTN_TEST_SERVER=1`, see plugin/README.md). `automation/test_approach_touch.cjs` is different: it loads an approach into the running simulator on purpose.

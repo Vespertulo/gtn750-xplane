@@ -53,3 +53,4 @@ jobs:
           node automation/test_switcher.cjs
           node automation/test_g5.cjs
           node automation/test_engines.cjs
+          node automation/test_single_engine.cjs
