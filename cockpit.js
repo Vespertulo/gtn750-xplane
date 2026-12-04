@@ -99,12 +99,6 @@ function displayCockpit() {
   live.replaceChildren(...(aircraft?[[aircraft.CDI>=2&&aircraft.gpsFix?phase:'','phase'],[aircraft.seq===2?'SUSP':aircraft.seq===1?'OBS':'','mode'],
     [source||'—',aircraft.CDI<2?'vloc':'gps'],[page==='Map'?'':shownFix(aircraft.gpsFix)||'','fix']]:[]).filter(([t])=>t).map(([t,c])=>{
       const s=document.createElement('span');s.textContent=t;s.className=c;return s;}));
-  el('targets').textContent=[
-    aircraft?.VS===2?'VS '+formatReference('vs',shownTarget('vs')):'',
-    aircraft?.IAS===2?'IAS '+formatReference('ias',shownTarget('ias')):'',
-    ['','VNAV armed','VNAV path captured'][aircraft?.VNAV],
-    ['','Approach path armed','Approach path captured'][aircraft?.verticalPath]
-  ].filter(Boolean).join(' · ');
   for(const b of document.querySelectorAll('[data-target]')){
     const k=b.dataset.target;
     b.querySelector('strong').textContent=aircraft?formatReference(k,shownTarget(k)):'—';
@@ -134,7 +128,7 @@ function displayCockpit() {
     b.disabled = !aircraft || !paired || sending;
   }
   syncRadioPage();stripLabels();
-  document.getElementById('coupling').textContent = !aircraft ? 'X-Plane offline' : paired ? 'X-Plane · onboard navigation source' : 'Read only · pair from the PC';
+  document.getElementById('coupling').textContent = !aircraft ? 'X-Plane offline' : paired ? '' : 'Read only · pair from the PC';
 }
 
 async function refreshCockpit() {
