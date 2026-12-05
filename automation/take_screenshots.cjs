@@ -22,7 +22,7 @@ const gfcSample = {AP:1, FD:1, HDG:2, VS:2, ALT:1, bug:270, vs:500, altitude:500
     page.on('pageerror', error => errors.push(error.message));
     await prepare(page, 'before');
     await page.goto(url);
-    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(1500);  // The pages poll the plugin, so the network never goes idle.
     await prepare(page, 'after');
     await page.waitForTimeout(2500);
     await page.screenshot({path:path.join(out, name + '.png')});
