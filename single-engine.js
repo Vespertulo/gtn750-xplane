@@ -14,6 +14,10 @@ const engineFields=[
     ['remaining','Remaining','gal',1], ['minutes','Endurance','h:mm',0]
   ]]
 ];
+// Readings shown in the units chosen on this device (units.js). Data comes in °F (engine), °C (outside air) and US gallons.
+const CONV={oilT:'F',egt:'F',cht:'F',tit:'F',oat:'C',flow:'gal',used:'gal',remaining:'gal'};
+const toShown=(key,n)=>({F:units.fromF,C:units.fromC,gal:units.fromGal}[CONV[key]]||(v=>v))(n);
+const unitLabel=(key,unit)=>CONV[key]==='F'||CONV[key]==='C'?units.tempUnit():CONV[key]==='gal'?(key==='flow'?units.flowUnit():units.fuelUnit()):unit;
 // EDM-style gauges (landscape layout): arc dials for MAP and RPM, horizontal bars for oil and fuel flow.
 // Arc scales adapt to the redline: MAP covers redlines above 40 (turbo), RPM stays a round number above the redline.
 const ARCS={map:{lo:10,step:10,minor:2,unit:'In Hg'},rpm:{lo:500,step:500,minor:100}};
@@ -95,6 +99,7 @@ function drawGauges(data){
     const gauge=document.querySelector('[data-field="'+key+'"] .hgauge'),n=data?.[key];
     const stops=zoneStops(engineLimits[key],lo,hi);
     gauge.firstChild.style.background=stops.length?'linear-gradient(to right,'+stops.map(([color,from,to])=>color+' '+100*from+'%,'+color+' '+100*to+'%').join(',')+')':'';
+    gauge.querySelector('.lo').textContent=Math.round(toShown(key,lo));gauge.querySelector('.hi').textContent=Math.round(toShown(key,hi));
     const pointer=gauge.querySelector('.ptr');
     pointer.style.display=Number.isFinite(n)?'':'none';
     if(Number.isFinite(n))pointer.style.left=100*clampFraction(n,lo,hi)+'%';
@@ -103,10 +108,10 @@ function drawGauges(data){
 for(const [id,fields] of engineFields){
   for(const [key,label,unit] of fields){
     const group=document.createElement('div'), term=document.createElement('dt'), reading=document.createElement('dd');
-    const value=document.createElement('strong'), units=document.createElement('small');
+    const value=document.createElement('strong'), unitEl=document.createElement('small');
     term.textContent=label;
-    value.dataset.engine=key;value.textContent='—';units.textContent=unit;
-    reading.append(value,units);group.append(term,reading);group.dataset.field=key;
+    value.dataset.engine=key;value.textContent='—';unitEl.textContent=unitLabel(key,unit);unitEl.dataset.unit=key;
+    reading.append(value,unitEl);group.append(term,reading);group.dataset.field=key;
     if(ARCS[key])group.prepend(arcGauge(key));
     if(BARS[key])group.append(barGauge(key));
     el(id).append(group);
@@ -128,22 +133,25 @@ function applyEngineAlert(node,value,band){
 function limitTable(){
   const rows=el('engineLimitRows'),missing=[];
   rows.replaceChildren();
-  for(const [key,label,unit] of [...engineFields.flatMap(([,fields])=>fields),['egt','EGT','°F'],['cht','CHT','°F']]){
+  for(const [key,label,unit] of [...engineFields.flatMap(([,fields])=>fields),['egt','EGT','°F'],['cht','CHT','°F']].map(([k,l,u])=>[k,l,unitLabel(k,u)])){
     const band=engineLimits[key];
     if(!band){missing.push(label);continue;}
     const row=rows.insertRow();
     row.insertCell().textContent=[label,unit].filter(Boolean).join(' · ');
     for(const color of ['yellow','red']){
       const thresholds=[],low=band[color+'Low'],high=band[color+'High'];
-      if(Number.isFinite(low))thresholds.push((color==='red'?'≤ ':'< ')+Number(low.toFixed(2)));
-      if(Number.isFinite(high))thresholds.push((color==='red'?'≥ ':'> ')+Number(high.toFixed(2)));
+      const shown=v=>Number(toShown(key,v).toFixed(CONV[key]?0:2));
+      if(Number.isFinite(low))thresholds.push((color==='red'?'≤ ':'< ')+shown(low));
+      if(Number.isFinite(high))thresholds.push((color==='red'?'≥ ':'> ')+shown(high));
       row.insertCell().textContent=thresholds.join(' / ')||'—';
     }
   }
   el('engineNoLimits').textContent=missing.length?'No model limit: '+missing.join(', '):'';
 }
 el('showEngineLimits').onclick=()=>{limitTable();el('engineLimits').showModal();};
+let lastEngine=null;
 function renderEngine(data){
+  lastEngine=data;
   engineLimits=data?.limits||{};
   if(el('engineLimits').open)limitTable();
   for(const [,fields] of engineFields) for(const [key,,,digits] of fields){
@@ -151,7 +159,8 @@ function renderEngine(data){
     let text='—';
     if(Number.isFinite(n)){
       const mins=Math.floor(n);
-      text=key==='minutes'?Math.floor(mins/60)+':'+String(mins%60).padStart(2,'0'):(Math.abs(n)<0.5*10**-digits?0:n).toFixed(digits);
+      const v=toShown(key,n);
+      text=key==='minutes'?Math.floor(mins/60)+':'+String(mins%60).padStart(2,'0'):(Math.abs(v)<0.5*10**-digits?0:v).toFixed(digits);
     }
     const value=document.querySelector('[data-engine="'+key+'"]');
     value.textContent=text;applyEngineAlert(value,n,engineLimits[key]);
@@ -175,7 +184,7 @@ function renderEngine(data){
         cell.textContent=count?i+1:'—';
       }else{
         const temperature=values?.[i];
-        cell.textContent=Number.isFinite(temperature)?Math.round(temperature):'—';
+        cell.textContent=Number.isFinite(temperature)?Math.round(units.fromF(temperature)):'—';
         applyEngineAlert(cell,temperature,engineLimits[row===egt?'egt':'cht']);
         cell.style.setProperty('--level',scaleLevel(temperature,row===egt?EGT_SCALE:CHT_SCALE)+'%');
       }
@@ -183,6 +192,18 @@ function renderEngine(data){
   }
   renderChart(data?.egt||[],data?.cht||[],count,data?.tit||[]);
 }
+// Unit labels that do not change with the data: field units, cylinder headings, the chart's axes.
+function unitLabels(){
+  for(const small of document.querySelectorAll('small[data-unit]'))small.textContent=unitLabel(small.dataset.unit,small.textContent);
+  const t=units.tempUnit();
+  el('cylinders').tHead.rows[0].cells[0].textContent='CYL '+t;
+  el('cylinders').setAttribute('aria-label','Cylinder temperatures in degrees '+(units.temp==='C'?'Celsius':'Fahrenheit'));
+  el('engineChart').querySelector('.chartHead').firstChild.textContent='Cylinders '+t+' ';
+  for(const [kind,values] of [['egt',[1700,1350,1000]],['cht',[500,300,100]]])
+    el('engineChart').querySelectorAll('.axis.'+kind+' span').forEach((span,i)=>span.textContent=Math.round(units.fromF(values[i])));
+}
+units.onChange(()=>{unitLabels();if(el('engineLimits').open)limitTable();renderEngine(lastEngine);});
+unitLabels();
 // Fixed analyzer scales (°F) keep bars comparable from one sample to the next. Values off the scale pin to its ends.
 const EGT_SCALE=[1000,1700],CHT_SCALE=[100,500],TIT_SCALE=[1000,1750];
 const scaleLevel=(value,[low,high])=>Number.isFinite(value)?Math.max(1.5,Math.min(100,100*(value-low)/(high-low))):0;
@@ -217,17 +238,17 @@ function renderChart(egt,cht,count,tit=[]){
     return known.length>1?values.indexOf(Math.max(...known)):-1;
   };
   const hot={egt:hottest(egt),cht:hottest(cht)},spread=egt.filter(Number.isFinite);
-  el('egtDif').textContent='DIF '+(spread.length>1?Math.round(Math.max(...spread)-Math.min(...spread)):'—');
+  el('egtDif').textContent='DIF '+(spread.length>1?Math.round(units.deltaF(Math.max(...spread)-Math.min(...spread))):'—');
   const selected=chartSelected!==null&&chartSelected<n?chartSelected:Math.max(0,hot.cht);
   for(const [kind,values] of [['egt',egt],['cht',cht]])
-    el('sel'+kind).textContent=Number.isFinite(values[selected])?Math.round(values[selected]):'—';
+    el('sel'+kind).textContent=Number.isFinite(values[selected])?Math.round(units.fromF(values[selected])):'—';
   renderTit(chart,tit,n);
   const chtBand=engineLimits.cht||{};
-  el('chtLimit').textContent=Number.isFinite(chtBand.redHigh)?Math.round(chtBand.redHigh):'';
+  el('chtLimit').textContent=Number.isFinite(chtBand.redHigh)?Math.round(units.fromF(chtBand.redHigh)):'';
   for(let i=0;i<n;i++)columns[i].lastElementChild.toggleAttribute('data-sel',i===selected);
   for(let i=0;i<n;i++)for(const [kind,values,scale] of [['egt',egt,EGT_SCALE],['cht',cht,CHT_SCALE]]){
     const temperature=values[i],value=columns[i].querySelector('.val.'+kind),track=columns[i].querySelector('.track.'+kind);
-    value.textContent=Number.isFinite(temperature)?Math.round(temperature):'—';
+    value.textContent=Number.isFinite(temperature)?Math.round(units.fromF(temperature)):'—';
     applyEngineAlert(value,temperature,engineLimits[kind]);
     value.toggleAttribute('data-hot',hot[kind]===i);
     track.dataset.alert=value.dataset.alert;track.toggleAttribute('data-hot',hot[kind]===i);
@@ -245,7 +266,7 @@ function renderTit(chart,tit,n){
   const add=(tag,cls,row,html)=>{const node=document.createElement(tag);node.className='tit '+cls;node.style.gridColumn=column;node.style.gridRow=row;node.innerHTML=html;chart.append(node);return node;};
   const text=values.length>1?['L','R']:['',''];
   values.forEach((v,i)=>{
-    const node=add('b','val',i+2,(text[i]?'<small>'+text[i]+'</small>':'')+Math.round(v));
+    const node=add('b','val',i+2,(text[i]?'<small>'+text[i]+'</small>':'')+Math.round(units.fromF(v)));
     applyEngineAlert(node,v,band);
   });
   if(values.length===1)add('small','lbl',3,'TIT');
@@ -255,7 +276,7 @@ function renderTit(chart,tit,n){
     track.innerHTML='<i></i>';track.style.setProperty('--level',scaleLevel(v,TIT_SCALE)+'%');
     applyEngineAlert(track,v,band);bars.append(track);
   });
-  bars.insertAdjacentHTML('beforeend','<s class="hi">'+high+'</s><s class="lo">'+low+'</s>'+(Number.isFinite(band.redHigh)?'<u>'+Math.round(band.redHigh)+'</u>':''));
+  bars.insertAdjacentHTML('beforeend','<s class="hi">'+Math.round(units.fromF(high))+'</s><s class="lo">'+Math.round(units.fromF(low))+'</s>'+(Number.isFinite(band.redHigh)?'<u>'+Math.round(units.fromF(band.redHigh))+'</u>':''));
   add('em','',5,'T');
 }
 (async function pollEngine(){

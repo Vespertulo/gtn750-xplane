@@ -61,6 +61,25 @@ async function check(browser, port, expect) {
   // The status line opens the help.
   await page.locator('#connection').click();
   assert.match(await page.locator('#helpStatus').innerText(), expect.summary);
+  await page.locator('#help').getByRole('button', {name:'Close'}).click();
+  // Units key: °C and litres, saved on the device; bars keep their positions.
+  assert.equal(await page.locator('#unitsKey').innerText(), '°F · GAL');
+  const fill = () => page.locator('[data-g="cht"] .fill').first().evaluate(f => f.style.height);
+  const before = await fill();
+  await page.locator('#unitsKey').click();
+  await page.getByRole('button', {name:'°C', exact:true}).click();
+  await page.getByRole('button', {name:'Litres', exact:true}).click();
+  await page.locator('#unitsDialog').getByRole('button', {name:'Done'}).click();
+  assert.equal(await page.locator('#unitsKey').innerText(), '°C · L');
+  assert.equal(await page.locator('[data-g="cht"] h3 small').innerText(), '°C');
+  assert.equal(await page.locator('[data-g="flow"] h3 small').innerText(), 'L/H');
+  const now = await (await fetch(base+'/engines-state')).json();
+  if (Number.isFinite(now.engines[0].cht)) assert(Math.abs(Number(await page.locator('[data-g="cht"] .val').first().innerText()) - (now.engines[0].cht-32)/1.8) <= 2);
+  assert.equal(await fill(), before);
+  assert.equal(await page.locator('#fuelUnit').innerText(), 'litres');
+  await page.reload();
+  await page.waitForFunction(() => document.getElementById('status').hidden);
+  assert.equal(await page.locator('[data-g="oilT"] h3 small').innerText(), '°C');
   assert.deepEqual(errors, []);
   await page.close();
 }
