@@ -229,9 +229,7 @@ const radios = [1, 2].map(n => {
     const turn = (big, dir) => { if (has(sk)) set(action, step(band, show(sk), big, dir), sk); };
     const type = () => has(sk) && openPad(`${band.toUpperCase()} ${n}`, band, show(sk), (v, active) => tune(action, v, sk, active, 'swap_'+radio, ak));
     const flip = key('⇄', `Swap ${band.toUpperCase()} ${n} active and standby`, () => press('swap_'+radio, {[ak]:show(sk), [sk]:show(ak)}), 'flip');
-    const note = document.createElement('span'); note.className = 'note';
-    note.innerHTML = 'Tap knob<br>to type';
-    side.append(flip, note, knob(`${band.toUpperCase()} ${n}`, type, turn));
+    side.append(flip, document.createElement('span'), knob(`${band.toUpperCase()} ${n}`, type, turn));
     el.querySelector(`[data-k="${sk}"]`).onclick = type;
   }
   return el;
