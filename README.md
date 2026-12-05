@@ -90,10 +90,10 @@ Attitude on one, HSI on the other; each bezel is labelled ATTITUDE or HSI. Turn 
 An original, generic radio stack for X-Plane's standard radios, whichever aircraft is loaded. On a landscape tablet the audio panel and the two COM/NAV radios are on the left, each with its COM knob on the left and NAV knob on the right; the DME, transponder and ADF are on the right, in that order. A green lamp on a key shows that it is on or selected.
 
 - **Audio panel**: COM 1 MIC / COM 2 MIC choose the transmitter; COM 1, COM 2, NAV 1, NAV 2, ADF, DME and MKR toggle what you hear. The O, M and I lamps light over marker beacons.
-- **COM / NAV**: the knobs tune the standby frequency. Tap or hold the outer ring for MHz and the center for kHz; the left half goes down, the right half up (a mouse wheel turns kHz, Shift+wheel MHz). Tap a standby frequency to type it. **⇄** swaps active and standby. Under NAV active is the station identifier when one is received.
+- **COM / NAV**: tap a knob (or the standby frequency) to open a keypad. Type the digits without the dot (1 2 1 5 for 121.500, 1 1 3 9 for 113.90), then **Set STBY** for the standby or **Set ACTIVE** to tune it straight in. The keypad refuses frequencies outside the band (COM 118.000–136.990 in 25 or 8.33 kHz steps, NAV 108.00–117.95). With a mouse, the wheel over a knob steps kHz, Shift+wheel MHz. **⇄** swaps active and standby. Under NAV active is the station identifier when one is received.
 - **Transponder**: OFF / SBY / ON / ALT (SBY, ON and ALT light green when selected), four digit keys for the code (CLR deletes a digit), VFR for 1200 and IDENT. In ALT the window shows the pressure altitude being reported.
 - **DME**: N1 / N2 picks the receiver and FREQ / GS/T picks what the window shows next to the distance (the NAV frequency, or ground speed and minutes to the station).
-- **ADF**: ON/OFF, ADF (antenna or ADF mode; both light green when on), BFO, FRQ ⇄ to swap, FLT/ET for the flight and elapsed timers and SET/RST to restart the elapsed timer. The knob tunes the standby in 10 kHz (ring) and 1 kHz (center) steps; tap the standby to type it.
+- **ADF**: ON/OFF, ADF (antenna or ADF mode; both light green when on), BFO, FRQ ⇄ to swap, FLT/ET for the flight and elapsed timers and SET/RST to restart the elapsed timer. Tap the knob or the standby for the keypad (100–1799 kHz), then **Set STBY** or **Set ACTIVE**.
 
 Tap the status line at the bottom for these hints on the tablet.
 
