@@ -26,6 +26,7 @@ const gfcSample = {AP:1, FD:1, HDG:2, VS:2, ALT:1, bug:270, vs:500, altitude:500
     await prepare(page, 'after');
     await page.waitForTimeout(2500);
     await page.screenshot({path:path.join(out, name + '.png')});
+    await page.unrouteAll({behavior:'ignoreErrors'});
     await context.close();
     if (errors.length) throw Error(name + ': ' + errors.join('; '));
     console.log('Saved', name);
@@ -33,8 +34,10 @@ const gfcSample = {AP:1, FD:1, HDG:2, VS:2, ALT:1, bug:270, vs:500, altitude:500
   const gtnMap = async (page, step) => {
     if (step === 'before') {
       await page.route('**/cockpit', async route => {
-        const response = await route.fetch();
-        route.fulfill({response, json:{...await response.json(), ...gfcSample}});
+        try {
+          const response = await route.fetch();
+          await route.fulfill({response, json:{...await response.json(), ...gfcSample}});
+        } catch {}  // The page closed while a poll was in flight.
       });
       return;
     }
