@@ -87,11 +87,11 @@ dialog::backdrop{background:#0009}
   <section id="gauges" aria-label="Engine gauges"></section>
   <section id="cyl" aria-label="Cylinder temperatures"></section>
   <section id="lower">
-    <section class="card fuel" aria-label="Fuel"><h2>FUEL <span class="cylkey">US gal</span></h2><div class="tanks" id="tanks"></div>
+    <section class="card fuel" aria-label="Fuel"><h2>FUEL <span class="cylkey" id="fuelUnit">US gal</span></h2><div class="tanks" id="tanks"></div>
       <div class="totals">
         <div class="stat"><span>REMAIN</span><output data-f="remaining">--</output></div>
         <div class="stat"><span>USED</span><output data-f="used">--</output></div>
-        <div class="stat"><span>TOTAL GPH</span><output data-f="flow">--</output></div>
+        <div class="stat"><span id="flowLabel">TOTAL GPH</span><output data-f="flow">--</output></div>
         <div class="stat"><span>ENDUR</span><output data-f="minutes">--:--</output></div>
       </div>
     </section>
@@ -105,7 +105,7 @@ dialog::backdrop{background:#0009}
 <li>The coloured strip beside each bar shows the limits set in the aircraft (Plane Maker): <span class="sw" style="background:#2fd36b"></span> normal, <span class="sw" style="background:#ffd23d"></span> caution, <span class="sw" style="background:#ff4040"></span> limit. Without limits the bar has no strip.</li>
 <li>A reading turns yellow in the caution range and red past a limit. Low limits are ignored while that engine is stopped.</li>
 <li><b>Cylinders</b>: the cyan column is each cylinder's EGT, the white mark and number its CHT. The hottest CHT is highlighted.</li>
-<li>Fuel is in US gallons (6 lb/gal), temperatures in °F, endurance is remaining fuel at the current total flow.</li></ul>
+<li>Fuel in US gallons or litres, temperatures in °F or °C: tap the units key at the bottom right to change them. Endurance is remaining fuel at the current total flow.</li></ul>
 <form method="dialog"><button>Close</button></form></dialog>
 <output id="status" role="status">Connecting to X-Plane…</output>
-<script src="/pairing.js"></script><script src="/engines.js"></script></html>
+<script src="/pairing.js"></script><script src="/units.js"></script><script src="/engines.js"></script></html>

@@ -332,7 +332,7 @@ void PanelServer::routes() {
         std::smatch m;
         if (target == "/") return file("index.html");
         if (target == "/g5" || target == "/avionics" || target == "/engines" || target == "/single-engine") return file(target.substr(1) + ".html");
-        if (target == "/g5.js" || target == "/avionics.js" || target == "/engines.js" || target == "/single-engine.js") return file(target.substr(1));
+        if (target == "/g5.js" || target == "/avionics.js" || target == "/engines.js" || target == "/single-engine.js" || target == "/units.js") return file(target.substr(1));
         if ((target == "/pair" || target == "/pair-g5") && req.remote_addr == "127.0.0.1" &&
             (req.get_header_value("Host") == fmt("localhost:%d", config_.port) || req.get_header_value("Host") == fmt("127.0.0.1:%d", config_.port))) {
             std::string base = fmt("http://%s:%d", local_addresses().front().c_str(), config_.port);

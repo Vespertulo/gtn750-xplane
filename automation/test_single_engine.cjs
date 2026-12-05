@@ -63,6 +63,20 @@ const {chromium} = require('playwright-core');
     assert.equal(await page.evaluate(()=>el('engineChart').dataset.tit),'');
     await tap('Limits');assert(await page.getByRole('dialog',{name:'Engine 1 · Model limits'}).isVisible());
     await page.locator('#engineLimits').getByRole('button',{name:'Back'}).tap();
+    // Units key: °C and litres on the same readings.
+    await page.evaluate(()=>renderEngine({oilT:212,oat:20,flow:10,remaining:20,egt:[1400,1500],cht:[392,302]}));
+    await tap('Units');await tap('°C');await tap('Litres');await page.locator('#unitsDialog').getByRole('button',{name:'Done'}).tap();
+    assert.equal(await page.locator('[data-engine="oilT"]').innerText(),'100');
+    assert.equal(await page.locator('[data-field="oilT"] small').innerText(),'°C');
+    assert.equal(await page.locator('[data-engine="oat"]').innerText(),'20');
+    assert.equal(await page.locator('[data-engine="flow"]').innerText(),'37.9');
+    assert.equal(await page.locator('[data-field="flow"] small').innerText(),'L/h');
+    assert.equal(await page.locator('[data-engine="remaining"]').innerText(),'75.7');
+    assert.equal(await page.locator('#cylinders tbody tr').last().locator('td').first().innerText(),'200');
+    assert.equal(await page.locator('#egtDif').innerText(),'DIF 56');
+    await tap('Units');await tap('°F');await tap('US gal');await page.locator('#unitsDialog').getByRole('button',{name:'Done'}).tap();
+    assert.equal(await page.locator('[data-engine="oat"]').innerText(),'68');
+    assert.equal(await page.locator('[data-engine="flow"]').innerText(),'10.0');
     assert.deepEqual(errors, []);
     console.log('single engine: ok');
   } finally { await browser.close(); }
