@@ -100,27 +100,14 @@ async function poll() {
 }
 
 // ---- building blocks
-function knob(label, band, onTurn) {
-  const el = document.createElement('div');
-  el.className = 'knob'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', label+' tuning knob');
-  const unit = band === 'adf' ? ['10 kHz','1 kHz'] : ['MHz','kHz'];
-  for (const [cls, big, dir, text] of [['ol',1,-1,'−'],['or',1,1,'+'],['il',0,-1,'−'],['ir',0,1,'+']]) {
-    const b = document.createElement('button');
-    b.className = cls; b.textContent = text; b.type = 'button';
-    b.setAttribute('aria-label', `${label} ${dir < 0 ? 'down' : 'up'} ${unit[big ? 0 : 1]}`);
-    let timer;
-    const stop = () => { clearTimeout(timer); timer = null; };
-    b.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      try { b.setPointerCapture(e.pointerId); } catch {}
-      onTurn(!!big, dir);
-      const repeat = delay => { timer = setTimeout(() => { onTurn(!!big, dir); repeat(110); }, delay); };
-      repeat(450);
-    });
-    for (const ev of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(ev, stop);
-    b.addEventListener('click', e => { if (e.detail === 0) onTurn(!!big, dir); });  // keyboard
-    el.append(b);
-  }
+// Tapping a knob opens the keypad: small tap-and-hold zones were too fiddly on a touch screen.
+// A mouse wheel over the knob still steps the standby (shift: MHz / 10 kHz).
+function knob(label, onTap, onTurn) {
+  const el = document.createElement('button');
+  el.type = 'button'; el.className = 'knob';
+  el.setAttribute('aria-label', label+' frequency keypad');
+  el.innerHTML = '<span class="knobPad" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>';
+  el.addEventListener('click', onTap);
   el.addEventListener('wheel', e => { e.preventDefault(); onTurn(e.shiftKey, e.deltaY < 0 ? 1 : -1); }, {passive:false});
   return el;
 }
@@ -134,36 +121,72 @@ function key(text, aria, onClick, extra='') {
 const fmt = (band, value) => Number.isFinite(value) ? BANDS[band].format(value) : '---.--';
 
 // ---- keypad for typing a frequency
-const pad = $('#pad'), padValue = $('#padValue'), padSet = $('#padSet'), padHint = $('#padHint');
+// Digits fill the frequency from the left: COM 1 2 1 5 → 121.500, NAV 1 1 3 9 → 113.90, ADF 3 5 0 → 350.
+const pad = $('#pad'), padValue = $('#padValue'), padSet = $('#padSet'), padActive = $('#padActive'), padHint = $('#padHint'), padNow = $('#padNow');
 let padBand, padDigits = '', padDone;
+const padValueOf = () => padDigits.length >= 3 ? BANDS[padBand].fromDigits(padDigits) : NaN;
+// Could these digits still grow into a valid frequency? Lets the keypad warn as soon as a wrong digit is typed.
+function padPossible(band, digits) {
+  const b = BANDS[band];
+  if (band === 'adf') {
+    for (let v = b.low; v <= b.high; v++) if (String(v).startsWith(digits)) return true;
+    return false;
+  }
+  const lo = String(b.low).slice(0, digits.length), hi = String(b.high).slice(0, digits.length);
+  return digits.length > 3 || (digits >= lo && digits <= hi);
+}
 function padShow() {
-  const b = BANDS[padBand];
+  const b = BANDS[padBand], v = padValueOf(), ok = b.valid(v);
   let text = padDigits.padEnd(b.digits, '_');
   if (padBand !== 'adf') text = text.slice(0, 3)+'.'+text.slice(3);
-  else text = padDigits || '____';
+  else text = padDigits || '___';
   padValue.textContent = text + (padBand === 'adf' ? ' kHz' : ' MHz');
-  const v = padDigits.length >= (padBand === 'adf' ? 3 : 3) ? b.fromDigits(padDigits) : NaN;
-  const ok = padDigits.length >= 3 && b.valid(v);
-  padSet.disabled = !ok;
-  padHint.textContent = padDigits.length >= 3 && !ok ? `Not a ${padBand.toUpperCase()} frequency (${b.format(b.low)}–${b.format(b.high)})` : '';
+  padSet.disabled = padActive.disabled = !ok;
+  const range = `${b.format(b.low)}–${b.format(b.high)}`;
+  padHint.textContent = padDigits && !padPossible(padBand, padDigits) || padDigits.length >= 3 && !ok && padDigits.length === b.digits
+    ? `Not a ${padBand.toUpperCase()} frequency (${range}${padBand === 'com' ? ', 25 or 8.33 kHz' : padBand === 'nav' ? ', 50 kHz' : ''})`
+    : padDigits.length >= 3 && !ok ? 'Keep typing…' : `Range ${range}`;
+  padHint.classList.toggle('bad', /^Not/.test(padHint.textContent));
 }
-function openPad(title, band, done) {
+function openPad(title, band, now, done) {
   padBand = band; padDigits = ''; padDone = done;
-  $('#padTitle').textContent = title; padShow(); pad.showModal();
+  $('#padTitle').textContent = title;
+  padNow.textContent = Number.isFinite(now) ? 'Standby now '+BANDS[band].format(now) : '';
+  padShow(); pad.showModal();
 }
-for (const k of ['1','2','3','4','5','6','7','8','9','⌫','0','C']) {
+function padType(k) {
+  if (k === '⌫') padDigits = padDigits.slice(0, -1);
+  else if (k === 'C') padDigits = '';
+  else if (padDigits.length < BANDS[padBand].digits) padDigits += k;
+  padShow();
+}
+for (const k of ['1','2','3','4','5','6','7','8','9','C','0','⌫']) {
   const b = document.createElement('button'); b.type = 'button'; b.textContent = k;
   b.setAttribute('aria-label', k === '⌫' ? 'Delete digit' : k === 'C' ? 'Clear' : k);
-  b.onclick = () => {
-    if (k === '⌫') padDigits = padDigits.slice(0, -1);
-    else if (k === 'C') padDigits = '';
-    else if (padDigits.length < BANDS[padBand].digits) padDigits += k;
-    padShow();
-  };
+  b.onclick = () => padType(k);
   $('#padKeys').append(b);
 }
+const padFinish = active => { if (padSet.disabled) return; const v = padValueOf(); pad.close(); padDone(v, active); };
 $('#padCancel').onclick = () => pad.close();
-padSet.onclick = () => { padDone(BANDS[padBand].fromDigits(padDigits)); pad.close(); };
+padSet.onclick = () => padFinish(false);
+padActive.onclick = () => padFinish(true);
+pad.addEventListener('click', e => { if (e.target === pad) pad.close(); });   // tap outside the keypad
+pad.addEventListener('keydown', e => {
+  if (/^[0-9]$/.test(e.key)) padType(e.key);
+  else if (e.key === 'Backspace') padType('⌫');
+  else if (e.key === 'Delete') padType('C');
+  else if (e.key === 'Enter') padFinish(e.shiftKey);
+  else return;
+  e.preventDefault();
+});
+// Set the standby, then (for "Set ACTIVE") swap it in: the plugin runs both in order.
+async function tune(action, value, sk, active, swap, ak) {
+  if (!active) return set(action, value, sk);
+  const old = show(ak), until = performance.now()+3000;
+  pend[ak] = {value, until}; if (Number.isFinite(old)) pend[sk] = {value:old, until};
+  render();
+  try { if (await post(action, value)) await post(swap, null); } catch { say('X-Plane did not accept that change.'); }
+}
 
 // ---- audio panel
 const audio = $('#audio');
@@ -203,13 +226,13 @@ const radios = [1, 2].map(n => {
   for (const band of ['com', 'nav']) {
     const radio = band+n, side = el.querySelector(`[data-side="${band}"]`);
     const action = radio+'_standby_khz', sk = radio+'Standby', ak = radio+'Active';
-    const tune = (big, dir) => { if (has(sk)) set(action, step(band, show(sk), big, dir), sk); };
+    const turn = (big, dir) => { if (has(sk)) set(action, step(band, show(sk), big, dir), sk); };
+    const type = () => has(sk) && openPad(`${band.toUpperCase()} ${n}`, band, show(sk), (v, active) => tune(action, v, sk, active, 'swap_'+radio, ak));
     const flip = key('⇄', `Swap ${band.toUpperCase()} ${n} active and standby`, () => press('swap_'+radio, {[ak]:show(sk), [sk]:show(ak)}), 'flip');
     const note = document.createElement('span'); note.className = 'note';
-    note.innerHTML = 'Ring: MHz<br>Center: kHz';
-    side.append(flip, note, knob(`${band.toUpperCase()} ${n}`, band, tune));
-    el.querySelector(`[data-k="${sk}"]`).onclick = () =>
-      has(sk) && openPad(`${band.toUpperCase()} ${n} standby`, band, v => set(action, v, sk));
+    note.innerHTML = 'Tap knob<br>to type';
+    side.append(flip, note, knob(`${band.toUpperCase()} ${n}`, type, turn));
+    el.querySelector(`[data-k="${sk}"]`).onclick = type;
   }
   return el;
 });
@@ -286,10 +309,14 @@ const adfTune = (big, dir) => {
   adfView = 'frq';
   if (has('adfStandby')) set('adf1_standby_khz', step('adf', show('adfStandby'), big, dir), 'adfStandby');
 };
-adf.append(knob('ADF', 'adf', adfTune));
+const adfType = () => {
+  adfView = 'frq'; render();
+  has('adfStandby') && openPad('ADF', 'adf', show('adfStandby'), (v, active) => tune('adf1_standby_khz', v, 'adfStandby', active, 'swap_adf1', 'adfActive'));
+};
+adf.append(knob('ADF', adfType, adfTune));
 adf.querySelector('[data-a="right"]').onclick = () => {
   if (adfView !== 'frq') { adfView = 'frq'; render(); return; }
-  has('adfStandby') && openPad('ADF standby', 'adf', v => set('adf1_standby_khz', v, 'adfStandby'));
+  adfType();
 };
 const clock = ms => { const s = Math.floor(ms/1000); return Math.floor(s/60)%100+':'+String(s%60).padStart(2,'0'); };
 

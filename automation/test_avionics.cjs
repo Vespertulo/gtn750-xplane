@@ -34,20 +34,38 @@ const {chromium} = require('playwright-core');
     }
     await page.setViewportSize({width:800,height:1280});
     const s0 = await state();
-    // COM 1: center right raises the standby by 25 kHz, ring left lowers it by 1 MHz, then swap.
-    await page.getByRole('button', {name:'COM 1 up kHz'}).dispatchEvent('pointerdown');
-    await page.getByRole('button', {name:'COM 1 up kHz'}).dispatchEvent('pointerup');
-    await until(s => s.com1Standby === s0.com1Standby+25, 'COM 1 standby +25 kHz');
-    await page.getByRole('button', {name:'COM 1 down MHz'}).dispatchEvent('pointerdown');
-    await page.getByRole('button', {name:'COM 1 down MHz'}).dispatchEvent('pointerup');
-    await until(s => s.com1Standby === s0.com1Standby+25-1000, 'COM 1 standby -1 MHz');
+    // Tapping a knob opens the keypad. COM 1: type 1 2 1 5 for 121.500 and set it as standby.
+    const typeOn = async digits => { for (const d of digits) await page.locator('#padKeys button', {hasText:new RegExp('^'+d+'$')}).click(); };
+    await page.getByRole('button', {name:'COM 1 frequency keypad'}).click();
+    await page.locator('#pad[open]').waitFor();
+    await typeOn('14');
+    assert(await page.locator('#padSet').isDisabled(), 'COM 14x.xxx must be refused');
+    assert.match(await page.locator('#padHint').innerText(), /Not a COM frequency/);
+    await page.getByRole('button', {name:'Clear'}).click();
+    await typeOn('1215');
+    assert.equal(await page.locator('#padValue').innerText(), '121.5__ MHz');
+    await page.getByRole('button', {name:'Set standby'}).click();
+    await until(s => s.com1Standby === 121500, 'COM 1 standby 121.500');
+    // "Set ACTIVE" tunes the active frequency; the old active moves to standby.
+    await page.getByRole('button', {name:'COM 1 frequency keypad'}).click();
+    await typeOn('123450');
+    await page.getByRole('button', {name:'Set active'}).click();
+    await until(s => s.com1Active === 123450 && s.com1Standby === s0.com1Active, 'COM 1 active 123.450');
     await page.getByRole('button', {name:'Swap COM 1 active and standby'}).click();
-    await until(s => s.com1Active === s0.com1Standby-975 && s.com1Standby === s0.com1Active, 'COM 1 swap');
-    // NAV 2 typed on the keypad.
+    await until(s => s.com1Active === s0.com1Active && s.com1Standby === 123450, 'COM 1 swap');
+    // NAV 2 typed on the keypad from its standby window; a hardware keyboard works too.
     await page.locator('[data-k="nav2Standby"]').click();
-    for (const d of '10850') await page.locator('#padKeys button', {hasText:new RegExp('^'+d+'$')}).click();
-    await page.locator('#padSet').click();
+    await page.keyboard.type('10850');
+    await page.keyboard.press('Enter');
     await until(s => s.nav2Standby === 108500, 'NAV 2 standby 108.50');
+    // The keypad fits a phone held sideways.
+    await page.setViewportSize({width:915,height:412});
+    await page.getByRole('button', {name:'NAV 1 frequency keypad'}).click();
+    const padFits = await page.evaluate(() => { const r = document.querySelector('#pad').getBoundingClientRect(), d = document.querySelector('#pad');
+      return r.top >= 0 && r.bottom <= innerHeight && d.scrollHeight <= d.clientHeight+1; });
+    assert(padFits, 'Keypad overflows a landscape phone');
+    await page.getByRole('button', {name:'Cancel'}).click();
+    await page.setViewportSize({width:800,height:1280});
     // Audio panel.
     await page.getByRole('button', {name:'Transmit on COM 2'}).click();
     await until(s => s.mic === 7, 'COM 2 mic');
@@ -70,11 +88,14 @@ const {chromium} = require('playwright-core');
     await until(s => s.xpdrIdent === 1 && s.xpdrMode === 3 && s.xpdrCode === 1200, 'ident in ALT on 1200');
     // ADF: tune the standby, swap, BFO.
     const a0 = await state();
-    await page.getByRole('button', {name:'ADF up 10 kHz'}).dispatchEvent('pointerdown');
-    await page.getByRole('button', {name:'ADF up 10 kHz'}).dispatchEvent('pointerup');
-    await until(s => s.adfStandby === a0.adfStandby+10, 'ADF standby +10');
+    await page.getByRole('button', {name:'ADF frequency keypad'}).click();
+    await page.locator('#padKeys button', {hasText:/^3$/}).click();
+    await page.locator('#padKeys button', {hasText:/^5$/}).click();
+    await page.locator('#padKeys button', {hasText:/^0$/}).click();
+    await page.getByRole('button', {name:'Set standby'}).click();
+    await until(s => s.adfStandby === 350, 'ADF standby 350');
     await page.getByRole('button', {name:'Swap ADF active and standby'}).click();
-    await until(s => s.adfActive === a0.adfStandby+10, 'ADF swap');
+    await until(s => s.adfActive === 350 && s.adfStandby === a0.adfActive, 'ADF swap');
     await page.getByRole('button', {name:'Beat frequency oscillator'}).click();
     await until(s => s.adfMode === 3, 'ADF BFO');
     await page.getByRole('button', {name:'Beat frequency oscillator'}).click();
@@ -88,8 +109,6 @@ const {chromium} = require('playwright-core');
       [name, getComputedStyle(document.querySelector(`[aria-label="${name}"] .led`)).backgroundColor === 'rgb(109, 255, 138)'])));
     assert.deepEqual(lit, {'DME from NAV 1':true,'DME from NAV 2':false,'Show distance and frequency':false,
       'Show distance, ground speed and time':true,'ADF power':true,'Beat frequency oscillator':false});
-    // Swap COM 1 back.
-    await page.getByRole('button', {name:'Swap COM 1 active and standby'}).click();
     assert.deepEqual(errors, []);
     console.log('avionics: ok');
   } finally {
