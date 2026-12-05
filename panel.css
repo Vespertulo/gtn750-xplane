@@ -164,7 +164,7 @@ aside .gmc{
 .radioStrip [data-radio] small{line-height:1}.radioStrip [data-radio="nav1"] span{color:white}
 .xpdrStack button{display:grid;align-content:center;justify-items:center;gap:1px;line-height:1}.xpdrStack strong{color:white;font-size:clamp(15px,2.6vw,22px)}
 #ident.identActive{color:var(--green)}
-/* The trainer face is 704 × 574. Its live code, mode lamps and touch regions share these coordinates. */
+/* The transponder face (xpdr-face.webp, original artwork from art/) is 704 × 574. Its live code, mode lamps and touch regions share these coordinates. */
 .display:has(#xpdrPanel:not([hidden])){height:auto}
 #xpdrPanel{padding:0;background:#000;min-height:0}
 .xpdrLayout{position:relative;aspect-ratio:704/574;background:#000 url('/xpdr-face.webp') center/100% 100% no-repeat;container-type:inline-size}
