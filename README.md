@@ -146,7 +146,7 @@ NODE_PATH=<folder with playwright-core> node automation/test_unavailable.cjs
 
 `automation/test_avionics.cjs` changes the radios, so it only runs against the plugin's test server (`GTN_TEST_SERVER=1`, see plugin/README.md). `automation/test_approach_touch.cjs` is different: it loads an approach into the running simulator on purpose. To retake the README screenshots, run the [Screenshots workflow](.github/workflows/screenshots.yml) from the Actions tab and copy the WebP files from its **screenshots** artifact into `docs/screenshots`.
 
-To make a release, set the version in `project(GTN750Panel VERSION ...)` in `plugin/CMakeLists.txt`, merge it, then push a matching tag (for example `git tag v0.1.0 && git push origin v0.1.0`). The [Release workflow](.github/workflows/release.yml) builds the plugin for Windows and macOS and attaches both zips to a draft release; publish the draft on GitHub when it looks right. Third-party licenses are in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt), which ships in the plugin zip.
+To make a release, set the version in `project(GTN750Panel VERSION ...)` in `plugin/CMakeLists.txt`, merge it, then either push a matching tag (for example `git tag v0.1.0 && git push origin v0.1.0`) or run the Release workflow from the Actions tab and type the tag. The [Release workflow](.github/workflows/release.yml) builds the plugin for Windows and macOS and attaches both zips to a draft release; publish the draft on GitHub when it looks right. Third-party licenses are in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt), which ships in the plugin zip.
 
 ## Limits
 
