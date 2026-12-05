@@ -12,11 +12,11 @@ A web panel for instrument practice at home: a GTN 750-style navigator on a tabl
 
 | GTN 750, portrait tablet | G5s, phone | Radio stack, landscape tablet |
 |---|---|---|
-| <img src="docs/screenshots/gtn-tablet-portrait.webp" alt="GTN 750 with the GFC 500 underneath, portrait tablet" width="260"> | <img src="docs/screenshots/g5-phone.webp" alt="G5 attitude and HSI on a phone" width="160"> | <img src="docs/screenshots/radios-tablet-landscape.webp" alt="Radio stack: audio panel and COM/NAV on the left; DME, transponder in ALT and ADF on the right" width="400"> |
+| <img src="docs/screenshots/gtn-tablet-portrait.webp" alt="GTN 750 with the GFC 500 underneath, portrait tablet" width="260"> | <img src="docs/screenshots/g5-phone.webp" alt="G5 attitude and HSI on a phone" width="160"> | <img src="docs/screenshots/radios-tablet-landscape.webp" alt="Radio stack: audio panel and COM/NAV with their keypad knobs on the left; DME, transponder in ALT and ADF on the right" width="400"> |
 
-![Single-engine monitor on a landscape tablet: MAP and RPM dials, EGT and CHT bars for four cylinders with cylinder 4 the hottest, oil pressure, oil temperature and fuel flow gauges, and bus, battery, fuel used, remaining and endurance](docs/screenshots/single-engine-tablet-landscape.webp)
+![Single-engine monitor on a landscape tablet: MAP and RPM dials, EGT and CHT bars for four cylinders with cylinder 4 the hottest, oil pressure, oil temperature and fuel flow gauges, bus, battery, fuel used, remaining and endurance, and the units key showing °F · GAL](docs/screenshots/single-engine-tablet-landscape.webp)
 
-![2 engines page for a turbocharged twin: MAP, RPM, fuel flow, fuel and oil pressure, oil temperature, CHT, EGT and TIT with a left and a right bar each, the six cylinders of each engine, four fuel tanks and electrics](docs/screenshots/engines-tablet-landscape.webp)
+![2 engines page for a turbocharged twin: MAP, RPM, fuel flow, fuel and oil pressure, oil temperature, CHT, EGT and TIT with a left and a right bar each, the six cylinders of each engine, four fuel tanks, electrics and the units key](docs/screenshots/engines-tablet-landscape.webp)
 
 Taken with the plugin's test server, which stands in for X-Plane: a C172 parked near David, Panama, for the GTN, G5s, radios and single-engine monitor, and a sample turbocharged six-cylinder twin for the 2 engines page. Because the airplane is parked, speed reads zero, the map has no flight plan and the transponder on the radio page reports flight level 000. The test server does not fly the autopilot, so for the GTN pictures the GFC 500 was given a sample state (AP and FD on, HDG 270° and VS +500 fpm active, ALT armed at 5000 ft) to show its lamps. The engine numbers are the test server's sample values, not a recording of a real flight; on the twin the right engine's number 3 cylinder is deliberately hot, to show a CHT in the caution range.
 
@@ -72,6 +72,7 @@ If the page was in full screen, the next page shows "Tap to return to full scree
 - **Nearest** lists airports, intersections, VORs and NDBs. Tapping one opens its **Waypoint Info** page (info, preview, procedures, runways, frequencies). Press Direct-To there to go to it.
 - **COM / NAV**: tap the active frequency to swap it with standby. Tap the standby frequency to tune: type digits only (2-1-5 gives 121.500), **Enter** sets standby, **XFER** sets it and makes it active, **Find** lists recent, nearest, flight plan and saved frequencies.
 - **XPDR**: tap the code to enter a squawk or change mode. **Audio Panel** and **Intercom** open their pages from the top strip.
+- **Grayed-out keys** are functions of the real unit that this panel does not have (Traffic, Weather, Services, most Utilities, some Nearest and Waypoint Info pages, some Audio Panel keys, MSG). They are dimmed with a dashed frame, and a tap says "… is not available in this panel." instead of doing nothing.
 
 ### GFC 500
 
@@ -79,7 +80,7 @@ Tap a mode key to engage it. Each mode key has a lamp like the radio stack: gree
 
 ### 1 engine (`/single-engine`)
 
-The engine monitor for a single, on a page of its own (it used to sit beside the GTN), at `http://<PC address>:8750/single-engine` or from the panel key. It shows one engine: RPM and manifold pressure dials, EGT and CHT bars per cylinder with the CHT limit, oil and fuel flow gauges, and fuel used, remaining and endurance. Tap a cylinder to select it. The units key at the bottom right switches between °F and °C, and between US gallons and litres. Limits come from the aircraft loaded in X-Plane. A TIT column appears on turbocharged engines. For a twin, use the [2 engines page](#2-engines-engines), which shows both engines side by side. The page fills a phone or tablet in either orientation without scrolling.
+The engine monitor for a single, on a page of its own (it used to sit beside the GTN), at `http://<PC address>:8750/single-engine` or from the panel key. It shows one engine: manifold pressure (MAP) and RPM dials, EGT and CHT bars per cylinder with the CHT limit, oil and fuel flow gauges, and fuel used, remaining and endurance. Tap a cylinder to select it. The units key at the bottom right switches between °F and °C, and between US gallons and litres. Limits come from the aircraft loaded in X-Plane. A TIT column appears on turbocharged engines. For a twin, use the [2 engines page](#2-engines-engines), which shows both engines side by side. The page fills a phone or tablet in either orientation without scrolling.
 
 ### G5s (phone)
 
@@ -139,12 +140,13 @@ NODE_PATH=<folder with playwright-core> node automation/test_g5.cjs
 NODE_PATH=<folder with playwright-core> node automation/test_switcher.cjs
 NODE_PATH=<folder with playwright-core> node automation/test_engines.cjs
 NODE_PATH=<folder with playwright-core> node automation/test_single_engine.cjs
+NODE_PATH=<folder with playwright-core> node automation/test_unavailable.cjs
 ```
 
-`automation/test_avionics.cjs` changes the radios, so it only runs against the plugin's test server (`GTN_TEST_SERVER=1`, see plugin/README.md). `automation/test_approach_touch.cjs` is different: it loads an approach into the running simulator on purpose.
+`automation/test_avionics.cjs` changes the radios, so it only runs against the plugin's test server (`GTN_TEST_SERVER=1`, see plugin/README.md). `automation/test_approach_touch.cjs` is different: it loads an approach into the running simulator on purpose. To retake the README screenshots, run the [Screenshots workflow](.github/workflows/screenshots.yml) from the Actions tab and copy the WebP files from its **screenshots** artifact into `docs/screenshots`.
 
 To make a release, set the version in `project(GTN750Panel VERSION ...)` in `plugin/CMakeLists.txt`, merge it, then push a matching tag (for example `git tag v0.1.0 && git push origin v0.1.0`). The [Release workflow](.github/workflows/release.yml) builds the plugin and attaches the zip to a draft release; publish the draft on GitHub when it looks right. Third-party licenses are in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt), which ships in the plugin zip.
 
 ## Limits
 
-The panel works with any aircraft that uses X-Plane's own GPS; it was developed on the Laminar C172 G1000. On other aircraft the G5 shows speed arcs from the aircraft's Plane Maker limits but no Vr/Vx/Vy bugs, and buttons the aircraft lacks (for example VNAV on a GNS 430) report an error instead of acting. Traffic, weather, charts, obstacles and terrain alerting are not simulated. Pilot-defined holds are approximated with waypoints, and curved (RF) legs are drawn but were not flight-tested.
+The panel works with any aircraft that uses X-Plane's own GPS; it was developed on the Laminar C172 G1000. On other aircraft the G5 shows speed arcs from the aircraft's Plane Maker limits but no Vr/Vx/Vy bugs, and buttons the aircraft lacks (for example VNAV on a GNS 430) report an error instead of acting. Traffic, weather, charts, obstacles and terrain alerting are not simulated (their GTN keys are grayed out). Pilot-defined holds are approximated with waypoints, and curved (RF) legs are drawn but were not flight-tested.
