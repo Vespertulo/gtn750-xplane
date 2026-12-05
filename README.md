@@ -1,8 +1,8 @@
-# Garmin GTN 750, GFC 500 and G5 style panels for X-Plane 12, for Windows and Android tablets
+# Garmin GTN 750, GFC 500 and G5 style panels for X-Plane 12, on Windows and macOS
 
 A web panel for instrument practice at home: a GTN 750-style navigator on a tablet with a GFC 500-style autopilot controller beside it, two G5-style flight instruments on a phone, and radio stack and engine monitor pages. X-Plane 12 flies the airplane; a native X-Plane plugin serves the panel and reads and controls the airplane live.
 
-> **This fork runs on Windows and is used with an Android tablet.** It is based on [arturodz/gtn750-xplane](https://github.com/arturodz/gtn750-xplane) by Arturo Díaz, which was written for a **Mac** with an **iPad** and an iPhone. All the panel itself is his work; this fork replaces the original Python bridge with a native Windows plugin for X-Plane, opens it to any aircraft with an X-Plane GPS, and adds a radio stack page, an engine page for twins and what it takes to use the panel from Chrome on an Android tablet or phone. On a Mac, use the original project.
+> By [Arturo Díaz](https://github.com/arturodz), who wrote the panel for a Mac with an iPad and an iPhone, and [Roger](https://github.com/Vespertulo), who added the native X-Plane plugin for Windows and macOS, support for any aircraft with an X-Plane GPS, the radio stack and engine pages, and the Android tablet and phone setup. Released under the [MIT License](LICENSE).
 
 **Unofficial.** A personal training aid for home simulator use, built for my own IFR training. It is not affiliated with, endorsed by or derived from the software of Garmin Ltd. or J.P. Instruments. GTN, GFC and G5 are Garmin trademarks and EDM is a J.P. Instruments trademark. Not for real-world navigation.
 
@@ -22,15 +22,15 @@ Taken with the plugin's test server, which stands in for X-Plane: a C172 parked 
 
 ## Quick start
 
-1. Install the plugin: download it (see [Install the plugin](#install-the-plugin)), then copy its `GTN750` folder into `X-Plane 12\Resources\plugins\`.
+1. Install the plugin: download the Windows or macOS zip (see [Install the plugin](#install-the-plugin)), then copy its `GTN750` folder into X-Plane 12's `Resources/plugins` folder.
 2. Start X-Plane and load a flight.
-3. Open **Plugins → GTN 750 Panel → Show tablet addresses** and open the GTN address, such as `http://192.168.1.20:8750/`, in Chrome on the Android tablet, on the same Wi-Fi as the PC.
+3. Open **Plugins → GTN 750 Panel → Show tablet addresses** and open the GTN address, such as `http://192.168.1.20:8750/`, in the tablet's browser, on the same Wi-Fi as the computer.
 4. Tap the **panel key** (bottom of the GTN's right bezel, just above the full-screen key; bottom-left corner on the other pages) to switch between the G5s, the GTN 750, the Radios, **1 engine** and **2 engines**.
 
 ## What you need
 
-- A **Windows** PC running **X-Plane 12.1 or later**. Any aircraft whose GPS X-Plane runs itself works: the default G1000 aircraft, the steam-gauge ones with a GNS 430/530, and FMS aircraft. Add-ons with their own avionics (a third-party GTN or G1000) may not take the flight plan. The Laminar Cessna 172 SP G1000 is the most tested.
-- An **Android tablet** for the GTN and autopilot (and the engine pages), and optionally a phone for the two G5s, on the same Wi-Fi as the PC. Chrome on Android works; so does any modern browser, including one on the PC itself, or an iPad and iPhone as in the original.
+- A **Windows** PC or a **Mac** (Apple silicon or Intel) running **X-Plane 12.1 or later**. Any aircraft whose GPS X-Plane runs itself works: the default G1000 aircraft, the steam-gauge ones with a GNS 430/530, and FMS aircraft. Add-ons with their own avionics (a third-party GTN or G1000) may not take the flight plan. The Laminar Cessna 172 SP G1000 is the most tested.
+- A **tablet** for the GTN and autopilot (and the engine pages), and optionally a phone for the two G5s, on the same Wi-Fi as the computer. Chrome on Android and Safari on iPad and iPhone work; so does any modern browser, including one on the computer itself.
 - Optional: current navigation data in X-Plane (for example a Navigraph subscription installed with their FMS Data Manager). Without it you get the older cycle that ships with X-Plane.
 
 ## Install the plugin
@@ -39,15 +39,16 @@ Taken with the plugin's test server, which stands in for X-Plane: a C172 parked 
 
 1. Close X-Plane.
 2. Download the plugin, either way:
-   - **Release:** **GTN750-plugin-windows-v&lt;version&gt;.zip** from the [Releases page](https://github.com/Vespertulo/gtn750-xplane-windows/releases), once a release is published.
-   - **Latest build:** open the newest successful run of the [X-Plane plugin workflow](https://github.com/Vespertulo/gtn750-xplane-windows/actions/workflows/plugin.yml) and download **GTN750-plugin-windows** under Artifacts at the bottom. You need to be signed in to GitHub, and each build is kept for 90 days.
-3. Unzip it and copy the **`GTN750`** folder into `X-Plane 12\Resources\plugins\`. You should end up with `X-Plane 12\Resources\plugins\GTN750\win_x64\GTN750.xpl`.
+   - **Release:** **GTN750-plugin-windows-v&lt;version&gt;.zip** (Windows) or **GTN750-plugin-macos-v&lt;version&gt;.zip** (Mac) from the [Releases page](https://github.com/arturodz/gtn750-xplane/releases).
+   - **Latest build:** open the newest successful run of the [X-Plane plugin workflow](https://github.com/arturodz/gtn750-xplane/actions/workflows/plugin.yml) and download **GTN750-plugin-windows** or **GTN750-plugin-macos** under Artifacts at the bottom. You need to be signed in to GitHub, and each build is kept for 90 days.
+3. Unzip it and copy the **`GTN750`** folder into X-Plane 12's plugins folder. You should end up with `X-Plane 12\Resources\plugins\GTN750\win_x64\GTN750.xpl` on Windows, or `X-Plane 12/Resources/plugins/GTN750/mac_x64/GTN750.xpl` on a Mac (one file for Apple silicon and Intel).
+4. **Mac only:** the plugin is not signed by Apple, so macOS may refuse to load a copy downloaded from the internet. If X-Plane's `Log.txt` shows no `GTN750` lines, open Terminal and run `xattr -dr com.apple.quarantine "<path to X-Plane 12>/Resources/plugins/GTN750"`, then start X-Plane again.
 
 ## Run
 
 1. Start X-Plane and load a flight in any aircraft whose GPS X-Plane runs (the **Cessna 172 SP G1000** is the most tested).
 2. Open **Plugins → GTN 750 Panel → Show tablet addresses**. It lists the GTN 750, G5s, Radios, 1 engine and 2 engines addresses, such as `http://192.168.1.20:8750/`.
-3. Open the GTN address in Chrome on the Android tablet, and the G5s address on the phone. A second tablet or phone can stay on the 1 engine address (or 2 engines on a twin). If Windows asks whether X-Plane may use the network, allow **private networks**.
+3. Open the GTN address in Chrome on the Android tablet, and the G5s address on the phone. A second tablet or phone can stay on the 1 engine address (or 2 engines on a twin). If Windows asks whether X-Plane may use the network, allow **private networks**; on a Mac, allow incoming connections for X-Plane if macOS asks.
 4. For a full screen, tap the full-screen key at the bottom of the GTN bezel (bottom right on the G5 page); tap it again to leave. Or in Chrome open the ⋮ menu → **Add to Home screen** and open the panel from that icon, which starts it full screen every time.
 
 Any device on your local network can control the simulator, so use the default on a home network you trust; on shared or public Wi-Fi, require a key. The plugin only answers when it is opened by the PC's IP address or network name, and it ignores button presses sent by other websites. To require a key, copy `settings-example.txt` in the `GTN750` folder to `settings.txt` and set `require_key=1` (the port can be changed there too). Then open `http://localhost:8750/pair` in a browser on the PC and open the address it shows on each device. X-Plane's `Log.txt` has the plugin's messages, on lines starting with `GTN750`.
@@ -120,7 +121,7 @@ The panel reads the same data X-Plane uses: `Custom Data` in the X-Plane folder 
 
 - **The tablet cannot open the page**: check that the tablet and the PC are on the same Wi-Fi, and that you typed the PC's current IP address (it can change after a restart; the plugin's Show tablet addresses window always shows the current one). Type `http://` in front, since Chrome may otherwise search for it.
 - **The page works on the PC but not on the tablet**: Windows Firewall is blocking the panel. Open Windows Security → Firewall & network protection → Allow an app through firewall, and tick **Private** for **X-Plane**. Also check that Windows treats your Wi-Fi as a **Private** network (Settings → Network & internet → Wi-Fi → your network).
-- **No "GTN 750 Panel" in X-Plane's Plugins menu**: check the folder layout (`Resources\plugins\GTN750\win_x64\GTN750.xpl`, with the `web` folder next to `win_x64`) and that X-Plane is 12.1 or later. Look for `GTN750` lines in X-Plane's `Log.txt`.
+- **No "GTN 750 Panel" in X-Plane's Plugins menu**: check the folder layout (`Resources\plugins\GTN750\win_x64\GTN750.xpl` on Windows, `Resources/plugins/GTN750/mac_x64/GTN750.xpl` on a Mac, with the `web` folder next to it) and that X-Plane is 12.1 or later. On a Mac, see the quarantine step under Install the plugin. Look for `GTN750` lines in X-Plane's `Log.txt`.
 - **The plugin window says "Port 8750 is busy"**: another program uses port 8750. Close it, or set another `port=` in `settings.txt`, then reload plugins or restart X-Plane.
 - **Chrome's address bar stays on screen**: tap the full-screen key on the panel, or add the panel to the home screen (⋮ → Add to Home screen) and open it from that icon. If the bars come back after switching panels, tap "Tap to return to full screen".
 - **"X-Plane offline" or dashes everywhere**: no flight is loaded.
@@ -129,7 +130,7 @@ The panel reads the same data X-Plane uses: `Custom Data` in the X-Plane folder 
 
 ## Development
 
-`plugin/` is the native plugin (C++): it serves the pages and API, reads and writes datarefs and commands directly, and drives the GPS flight plan through X-Plane's navigation API. Front-end code is plain JavaScript and CSS with no build step. The [X-Plane plugin workflow](.github/workflows/plugin.yml) builds it on Windows and checks its answers on a small sample database with a stub X-Plane; build and test steps are in [plugin/README.md](plugin/README.md).
+`plugin/` is the native plugin (C++): it serves the pages and API, reads and writes datarefs and commands directly, and drives the GPS flight plan through X-Plane's navigation API. Front-end code is plain JavaScript and CSS with no build step. The [X-Plane plugin workflow](.github/workflows/plugin.yml) builds it on Windows and macOS and checks its answers on a small sample database with a stub X-Plane; build and test steps are in [plugin/README.md](plugin/README.md).
 
 Browser tests use [playwright-core](https://playwright.dev) and Chrome. The commands below are for Git Bash; in PowerShell, set `$env:NODE_PATH = "<folder with playwright-core>"` first and drop the `NODE_PATH=` prefix. With X-Plane running the plugin (read only, they never write to the simulator):
 
@@ -145,8 +146,12 @@ NODE_PATH=<folder with playwright-core> node automation/test_unavailable.cjs
 
 `automation/test_avionics.cjs` changes the radios, so it only runs against the plugin's test server (`GTN_TEST_SERVER=1`, see plugin/README.md). `automation/test_approach_touch.cjs` is different: it loads an approach into the running simulator on purpose. To retake the README screenshots, run the [Screenshots workflow](.github/workflows/screenshots.yml) from the Actions tab and copy the WebP files from its **screenshots** artifact into `docs/screenshots`.
 
-To make a release, set the version in `project(GTN750Panel VERSION ...)` in `plugin/CMakeLists.txt`, merge it, then push a matching tag (for example `git tag v0.1.0 && git push origin v0.1.0`). The [Release workflow](.github/workflows/release.yml) builds the plugin and attaches the zip to a draft release; publish the draft on GitHub when it looks right. Third-party licenses are in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt), which ships in the plugin zip.
+To make a release, set the version in `project(GTN750Panel VERSION ...)` in `plugin/CMakeLists.txt`, merge it, then push a matching tag (for example `git tag v0.1.0 && git push origin v0.1.0`). The [Release workflow](.github/workflows/release.yml) builds the plugin for Windows and macOS and attaches both zips to a draft release; publish the draft on GitHub when it looks right. Third-party licenses are in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt), which ships in the plugin zip.
 
 ## Limits
 
 The panel works with any aircraft that uses X-Plane's own GPS; it was developed on the Laminar C172 G1000. On other aircraft the G5 shows speed arcs from the aircraft's Plane Maker limits but no Vr/Vx/Vy bugs, and buttons the aircraft lacks (for example VNAV on a GNS 430) report an error instead of acting. Traffic, weather, charts, obstacles and terrain alerting are not simulated (their GTN keys are grayed out). Pilot-defined holds are approximated with waypoints, and curved (RF) legs are drawn but were not flight-tested.
+
+## License
+
+MIT License, © 2026 Arturo Díaz and Roger (Vespertulo); see [LICENSE](LICENSE). All panel artwork is original and drawn from the SVG sources in [art/](art/). Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
