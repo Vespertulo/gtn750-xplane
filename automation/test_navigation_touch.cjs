@@ -45,7 +45,7 @@ const {chromium}=require('playwright-core');
     await p.waitForFunction(()=>page==='Active Flight Plan');assert.equal(sent.point.lat,8.7);assert.equal(sent.index,2);
     // Nearest menu, then the Airport list: the nearest airport is first; its row opens Waypoint Info, not a Direct-To page.
     await tap('Home');await tap('Nearest');
-    assert.deepEqual(await p.locator('.wpTile:enabled').allInnerTexts(),['Airport','Intersection','VOR','NDB']);assert.equal(await p.locator('.wpTile:disabled').count(),6);
+    assert.deepEqual(await p.locator('.wpTile:not(.na)').allInnerTexts(),['Airport','Intersection','VOR','NDB']);assert.equal(await p.locator('.wpTile.na').count(),6);
     await tap('Airport');await p.locator('.nearRow').first().waitFor();
     assert.match(await p.locator('.nearHead').innerText(),/Airport\s+Bearing\s+Distance\s+APPR \/ RWY/);
     assert.match(await p.locator('.nearRow').first().innerText(),/MPTO[\s\S]*(ILS|LOC|RNAV|VOR|NDB|VFR)[\s\S]*FT/);

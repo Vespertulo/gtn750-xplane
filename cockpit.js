@@ -458,7 +458,7 @@ function audioPage(screen) {
   screen.className = 'audioPage'; el('title').hidden = true;
   const key = (label, audio, cls = '') => {
     const b = mk('button', cls, label); b.type = 'button';
-    if (audio) {b.dataset.audio = audio; b.onclick = () => operate(() => sendControl(audio, aircraft[audio] ? 0 : 1));} else b.disabled = true;
+    if (audio) {b.dataset.audio = audio; b.onclick = () => operate(() => sendControl(audio, aircraft[audio] ? 0 : 1));} else notAvailable(b);
     return b;
   };
   const left = mk('div', 'audioLeft', null, mk('h2', '', 'Audio Panel'), key('Split Mode'), key('Playback Controls'), key('Cabin Speaker'), key('Speaker Volume'), key('3D Audio'));
