@@ -125,10 +125,6 @@ function render() {
     small.textContent=caption;span.textContent=value||'________';b.append(small,span);
     b.classList.add('field');b.setAttribute('aria-label',name);return b;
   }
-  function plate(title, href){
-    const link=document.createElement('a');link.href=href;link.textContent=title;
-    link.target='_blank';link.rel='noopener';link.style.color='#8deaff';grid.append(link);
-  }
   function note(text) { const p = document.createElement('p'); p.textContent = text; screen.append(p); }
   function sequence(transition, active, nav=data, parent=screen) {
     const list = document.createElement('ol');
@@ -194,8 +190,7 @@ function render() {
   } else if (page === 'Intercom Setup') {
     intercomPage(screen);
   } else if (page === 'Charts') {
-    if(data?.airport!=='MPDA'){note('No local approach plate for this selection.');return;}
-    plate('MPDA · RNP RWY 04 (LNAV)', '/mpda-rnp04.pdf');
+    note('No approach plates in this panel. Use your own charts.');
   } else if (page === 'Map') {
     screen.className='mapPage';
     const view=document.createElement('div');view.className='mapView';screen.prepend(view);

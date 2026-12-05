@@ -1,7 +1,8 @@
 name: Release
 
-# Push a tag such as v0.1.0 to build the plugin and attach GTN750-plugin-windows-<tag>.zip
-# to a draft GitHub release. Nothing is public until the draft is published on GitHub.
+# Push a tag such as v0.1.0 to build the plugin for Windows and macOS and attach
+# GTN750-plugin-windows-<tag>.zip and GTN750-plugin-macos-<tag>.zip to a draft GitHub release.
+# Nothing is public until the draft is published on GitHub.
 on:
   push:
     tags: ["v*"]
@@ -26,13 +27,43 @@ jobs:
       - name: Package
         shell: bash
         run: |
-          plugin/package.sh build/Release/GTN750.xpl dist
+          plugin/package.sh build/Release/GTN750.xpl dist win_x64
           cd dist && 7z a "../GTN750-plugin-windows-$GITHUB_REF_NAME.zip" GTN750
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: GTN750-plugin-windows-*.zip
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build GTN750.xpl (universal: Apple silicon and Intel)
+        run: |
+          cmake -S plugin -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j4 --target GTN750
+          lipo -info build/GTN750.xpl
+      - name: Package
+        run: |
+          plugin/package.sh build/GTN750.xpl dist mac_x64
+          cd dist && ditto -c -k --keepParent GTN750 "../GTN750-plugin-macos-$GITHUB_REF_NAME.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: GTN750-plugin-macos-*.zip
+
+  release:
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          merge-multiple: true
       - name: Create draft release
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "GTN750-plugin-windows-$GITHUB_REF_NAME.zip" \
+          gh release create "$GITHUB_REF_NAME" GTN750-plugin-windows-*.zip GTN750-plugin-macos-*.zip \
             --repo "$GITHUB_REPOSITORY" --draft --prerelease --title "GTN 750 Panel $GITHUB_REF_NAME" \
-            --notes "Windows plugin for X-Plane 12.1+. Unzip and copy the GTN750 folder into X-Plane 12\\Resources\\plugins\\, then follow GTN750\\README.txt."
+            --notes "X-Plane 12.1+ plugin. Windows: unzip GTN750-plugin-windows and copy the GTN750 folder into X-Plane 12\\Resources\\plugins\\. macOS (Apple silicon and Intel): unzip GTN750-plugin-macos and copy the GTN750 folder into X-Plane 12/Resources/plugins/. Then follow GTN750/README.txt. The macOS build has not yet been tested in X-Plane."

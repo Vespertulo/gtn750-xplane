@@ -24,6 +24,23 @@ jobs:
           name: GTN750-plugin-windows
           path: dist/
 
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build GTN750.xpl (universal: Apple silicon and Intel)
+        run: |
+          cmake -S plugin -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j4 --target GTN750
+          lipo -info build/GTN750.xpl
+          nm -gU build/GTN750.xpl | grep XPluginStart
+      - name: Package
+        run: plugin/package.sh build/GTN750.xpl dist mac_x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GTN750-plugin-macos
+          path: dist/
+
   test:
     runs-on: ubuntu-latest
     steps:

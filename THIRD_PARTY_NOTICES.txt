@@ -1,9 +1,11 @@
 GTN 750 Panel - third-party notices
 ===================================
 
-This panel is based on arturodz/gtn750-xplane by Arturo Diaz
-(https://github.com/arturodz/gtn750-xplane). Windows fork:
-https://github.com/Vespertulo/gtn750-xplane-windows
+GTN 750 Panel by Arturo Diaz and Roger (Vespertulo), MIT License (see LICENSE.txt).
+https://github.com/arturodz/gtn750-xplane
+
+All images in the web panel (icons, tiles, frames, the transponder keypad) are
+original artwork made for this project, MIT License like the code.
 
 Unofficial. Not affiliated with or endorsed by Garmin Ltd. or J.P. Instruments.
 GTN, GFC and G5 are Garmin trademarks; EDM is a J.P. Instruments trademark.
@@ -97,12 +99,6 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 Natural Earth map data (web/map-context.zip)
 Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.
 Public domain.
-
-------------------------------------------------------------------------
-MPDA RNP RWY 04 approach chart (web/references/mpda-rnp04.pdf)
-From the Aeronautical Information Publication of Panama, Autoridad
-Aeronautica Civil. Included for training with the panel only; not for
-navigation.
 
 ------------------------------------------------------------------------
 DejaVu fonts (web/fonts/DejaVuSansCondensed*.ttf)
