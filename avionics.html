@@ -41,12 +41,12 @@ main{min-height:0;display:grid;gap:3px;padding:max(3px,env(safe-area-inset-top))
 [aria-pressed="true"]>.led{background:#6dff8a;box-shadow:0 0 6px #6dff8acc}
 .flip{font-size:clamp(14px,min(14cqh,4cqw),30px)}
 /* Tuning knob: tap it to type a frequency on the keypad. */
-.knob{position:relative;height:100%;max-height:100%;aspect-ratio:1;justify-self:center;align-self:center;border-radius:50%;padding:0;cursor:pointer;
+.knob{position:relative;height:68%;max-height:68%;aspect-ratio:1;justify-self:center;align-self:center;border-radius:50%;padding:0;cursor:pointer;
   background:radial-gradient(circle at 42% 35%,#4a4d50,#1f2123 60%,#0d0e0f 72%);border:2px solid #575c61;box-shadow:0 2px 4px #000;container-type:size;display:grid;place-items:center}
 .knob::after{content:"";position:absolute;inset:27%;border-radius:50%;background:radial-gradient(circle at 42% 35%,#5a5e62,#26292b 65%,#111 80%);border:1px solid #6b7075;pointer-events:none}
 .knob:active{transform:scale(.96)}
 .knob:focus-visible{outline:2px solid #9fd8ff;outline-offset:2px}
-.knobPad{position:relative;z-index:1;width:26%;aspect-ratio:1;display:grid;grid-template-columns:repeat(3,1fr);gap:14%}
+.knobPad{position:relative;z-index:1;width:30%;aspect-ratio:1;display:grid;grid-template-columns:repeat(3,1fr);gap:14%}
 .knobPad i{border-radius:2px;background:#c7cdd2;opacity:.85}
 /* Audio panel */
 .audio{grid-template-columns:repeat(12,minmax(0,1fr)) minmax(0,2.2fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
@@ -90,7 +90,7 @@ main{min-height:0;display:grid;gap:3px;padding:max(3px,env(safe-area-inset-top))
 .adf .window{grid-template-columns:auto 1fr auto 1fr;gap:2cqw;padding:0 2cqw}
 .adf .digits{font-size:min(34cqh,6.4cqw)}
 .adf .keys{display:grid;grid-template-columns:repeat(6,1fr);gap:1.4cqw;min-height:0}
-.adf .knob{grid-row:2/4;grid-column:2;height:min(78cqh,22cqw)}
+.adf .knob{grid-row:2/4;grid-column:2;height:min(54cqh,15cqw);max-height:none}
 /* Footer, status and dialogs */
 footer{display:flex;align-items:center;justify-content:center;min-height:30px;padding:0 0 env(safe-area-inset-bottom)}
 #connection{border:0;background:transparent;color:#bdc9d0;font-size:13px;padding:4px 12px}#connection.hint{color:#ffda71}

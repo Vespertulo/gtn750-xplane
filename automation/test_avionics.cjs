@@ -99,6 +99,8 @@ const {chromium} = require('playwright-core');
     await page.getByRole('button', {name:'Beat frequency oscillator'}).click();
     await until(s => s.adfMode === 3, 'ADF BFO');
     await page.getByRole('button', {name:'Beat frequency oscillator'}).click();
+    await until(s => s.adfMode === 2, 'ADF BFO off');
+    await page.waitForFunction(() => document.querySelector('[aria-label="Beat frequency oscillator"]').getAttribute('aria-pressed') === 'false');
     // DME shows the selected NAV receiver.
     await page.getByRole('button', {name:'DME from NAV 1'}).click();
     await page.getByRole('button', {name:'Show distance, ground speed and time'}).click();
