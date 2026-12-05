@@ -648,3 +648,9 @@ h1[data-wi]::before{content:'';display:inline-block;vertical-align:middle;width:
 .flightRows li button>span{white-space:nowrap}
 .flightRows li button>span:nth-child(3){padding-right:8px}
 .flightRows li button{grid-template-columns:206px 8px 96px 86px 1fr}
+
+/* Functions of the real unit that this panel does not provide (notAvailable() in practice.js):
+   grayed out with a dashed frame, and a touch says why in the feedback toast. */
+.display button.na{color:#7c8288!important;opacity:.42!important;border-style:dashed!important;cursor:not-allowed}
+.display button.na::before{filter:grayscale(1)!important}
+.display button.na:active{background:inherit!important;border-color:inherit!important}

@@ -17,7 +17,7 @@
 <fieldset id="xpdrModes"><legend>Mode</legend><button data-xpdr="1">Standby</button><button data-xpdr="2">On</button><button data-xpdr="3">Altitude Reporting</button></fieldset>
 </div></section></article>
 <footer id="softkeys"><button id="back" class="softkey" style="--key:0">Back</button>
-<button class="softkey mapOnly" style="--key:1" disabled aria-label="Messages">MSG</button>
+<button id="msgKey" class="softkey mapOnly" style="--key:1" aria-label="Messages">MSG</button>
 <button id="mapMenuKey" class="softkey mapOnly" style="--key:2">Menu</button>
 <button id="cdi" class="softkey" style="--key:3" aria-label="CDI source" disabled>CDI</button>
 <button id="obs" class="softkey mapOnly" style="--key:4" disabled>OBS</button>
@@ -169,7 +169,8 @@ function render() {
       ['Flight Plan','Active Flight Plan'],['PROC','Procedures'],['Nearest','Nearest'],
       ['Waypoint Info','Waypoint Info'],['Services'],['Utilities','Utilities'],['System','System']
     ]) {
-      const tile=button(label,()=>go(next),!!next);
+      const tile=button(label,()=>go(next));
+      if(!next)notAvailable(tile);
       tile.style.setProperty('--icon',String(grid.children.length-1));
     }
   } else if (page === 'System') {
@@ -374,5 +375,6 @@ for(const e of ['fullscreenchange','webkitfullscreenchange'])document.addEventLi
 // Live readings can change the side column after the fit; check once a second and fit again if it overflows.
 // Also retry at full size while shrunk, in case the overflow was only while the readings loaded.
 setInterval(()=>{if(document.documentElement.classList.contains('fit')&&(panelOverflow()>1.002||document.querySelector('main').style.zoom))fitPanel();},1000);
+notAvailable(el('msgKey'),'Messages');
 render(); telemetry();
 </script><script src="/cockpit.js"></script></html>
