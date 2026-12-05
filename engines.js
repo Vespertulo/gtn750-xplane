@@ -5,8 +5,8 @@ const $ = (sel, root=document) => root.querySelector(sel);
 
 // One card per reading. range(limits, seen) gives the bar's scale; it widens to fit the aircraft's limits.
 const GAUGES = [
-  {k:'rpm', label:'RPM', unit:'', range:l => [0, Math.max(2800, up((l.redHigh||0)*1.06, 100))], fmt:v => Math.round(v/10)*10},
   {k:'map', label:'MAP', unit:'in Hg', range:l => [10, Math.max(35, up((l.redHigh||0)+3, 5))], fmt:v => v.toFixed(1)},
+  {k:'rpm', label:'RPM', unit:'', range:l => [0, Math.max(2800, up((l.redHigh||0)*1.06, 100))], fmt:v => Math.round(v/10)*10},
   {k:'flow', label:'FF', unit:'GPH', range:(l, seen) => [0, Math.max(20, up((l.redHigh||0)*1.1, 5), up(seen*1.25, 5))], fmt:v => v.toFixed(1)},
   {k:'fuelP', label:'FUEL P', unit:'PSI', optional:true, range:(l, seen) => [0, Math.max(40, up((l.redHigh||0)*1.15, 5), up(seen*1.25, 5))], fmt:v => v.toFixed(1)},
   {k:'oilP', label:'OIL P', unit:'PSI', range:l => [0, Math.max(120, up((l.redHigh||0)*1.1, 10))], fmt:v => Math.round(v)},

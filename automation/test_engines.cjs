@@ -68,10 +68,10 @@ async function check(browser, port, expect) {
 (async () => {
   const browser = await chromium.launch(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'});
   try {
-    await check(browser, 8750, {gauges:['rpm','map','flow','oilP','oilT','cht','egt'], labels:[''], tanks:['L','R'],
+    await check(browser, 8750, {gauges:['map','rpm','flow','oilP','oilT','cht','egt'], labels:[''], tanks:['L','R'],
       levels:[['[data-g="cht"] .bar', 'bar'], ['[data-g="oilP"] .bar', 'bar']], summary:/Single engine/});
     if (process.env.GTN_TWIN_PORT) {
-      await check(browser, Number(process.env.GTN_TWIN_PORT), {gauges:['rpm','map','flow','fuelP','oilP','oilT','cht','egt','tit'], labels:['L','R'],
+      await check(browser, Number(process.env.GTN_TWIN_PORT), {gauges:['map','rpm','flow','fuelP','oilP','oilT','cht','egt','tit'], labels:['L','R'],
         tanks:['L OUT','L IN','R IN','R OUT'], levels:[['[data-g="cht"] [data-e="1"]', 'caution'], ['[data-g="cht"] [data-e="0"]', 'bar']],
         peak:'.cylcard[data-e="1"] [data-c="2"]', summary:/2 engines, 6 cylinders each, turbocharged/});
     } else console.log('engines: GTN_TWIN_PORT not set, twin not checked');
