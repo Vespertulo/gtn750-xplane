@@ -21,6 +21,8 @@ jobs:
           cmake --build build -j4 --target gtn750_test_server
       - name: Take the screenshots
         run: |
+          # The G5 power key is U+23FB, which the runner's own fonts lack.
+          sudo apt-get install -y -qq fonts-symbola > /dev/null
           npm install --prefix /tmp/pw --no-save --no-audit --no-fund playwright-core@1.49.1
           pip install --quiet pillow
           mkdir -p /tmp/gtn/plugins/GTN750/lin_x64 && cp -r plugin/tests/fixture/xplane "/tmp/gtn/X-Plane 12"
