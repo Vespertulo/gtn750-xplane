@@ -319,8 +319,15 @@ adf.querySelector('[data-a="right"]').onclick = () => {
 const clock = ms => { const s = Math.floor(ms/1000); return Math.floor(s/60)%100+':'+String(s%60).padStart(2,'0'); };
 
 // ---- drawing
+// A frequency with its decimals a little smaller, like a real radio: 119<small>.100</small>.
+function freq(el, value, missing) {
+  const [whole, dec] = String(value).split('.');
+  const markup = dec === undefined ? whole : whole+'<span class="dec">.'+dec+'</span>';
+  if (el.dataset.f !== markup) { el.innerHTML = markup; el.dataset.f = markup; }
+  el.classList.toggle('missing', !!missing);
+}
 function text(el, value, missing) {
-  el.textContent = value;
+  el.textContent = value; delete el.dataset.f;
   el.classList.toggle('missing', !!missing);
 }
 function render() {
@@ -338,7 +345,7 @@ function render() {
   markers.children[2].classList.toggle('on', !!state.innerMarker);
   for (const el of radios) for (const span of el.querySelectorAll('[data-k]')) {
     const k = span.dataset.k, band = k.slice(0, 3), v = show(k);
-    text(span, fmt(band, v), !Number.isFinite(v));
+    freq(span, fmt(band, v), !Number.isFinite(v));
     span.classList.toggle('pending', k in pend);
   }
   for (const n of [1, 2]) {
@@ -364,7 +371,7 @@ function render() {
   text($('[data-d="nm"]', dme), ok && Number.isFinite(nm) ? (nm < 100 ? nm.toFixed(1) : Math.round(nm)) : '--.-', !ok);
   if (prefs.dmeView === 'freq') {
     text($('[data-d="b"]', dme), 'N'+prefs.dmeSource, false); $('[data-d="bl"]', dme).textContent = 'SOURCE';
-    text($('[data-d="c"]', dme), fmt('nav', show(src+'Active')), false); $('[data-d="cl"]', dme).textContent = 'MHz';
+    freq($('[data-d="c"]', dme), fmt('nav', show(src+'Active')), false); $('[data-d="cl"]', dme).textContent = 'MHz';
   } else {
     text($('[data-d="b"]', dme), ok && Number.isFinite(kt) ? Math.round(kt) : '---', !ok); $('[data-d="bl"]', dme).textContent = 'KT';
     text($('[data-d="c"]', dme), ok && min > 0 && Number.isFinite(min) ? Math.min(99, Math.round(min)) : '--', !ok || !(min > 0)); $('[data-d="cl"]', dme).textContent = 'MIN';
