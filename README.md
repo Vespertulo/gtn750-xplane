@@ -16,7 +16,7 @@ A web panel for instrument practice at home: a GTN 750-style navigator on a tabl
 
 ![Single-engine monitor on a landscape tablet: MAP and RPM dials, EGT and CHT bars for four cylinders with cylinder 4 the hottest, oil pressure, oil temperature and fuel flow gauges, and bus, battery, fuel used, remaining and endurance](docs/screenshots/single-engine-tablet-landscape.webp)
 
-![2 engines page for a turbocharged twin: RPM, MAP, fuel flow, fuel and oil pressure, oil temperature, CHT, EGT and TIT with a left and a right bar each, the six cylinders of each engine, four fuel tanks and electrics](docs/screenshots/engines-tablet-landscape.webp)
+![2 engines page for a turbocharged twin: MAP, RPM, fuel flow, fuel and oil pressure, oil temperature, CHT, EGT and TIT with a left and a right bar each, the six cylinders of each engine, four fuel tanks and electrics](docs/screenshots/engines-tablet-landscape.webp)
 
 Taken with the plugin's test server, which stands in for X-Plane: a C172 parked near David, Panama, for the GTN, G5s, radios and single-engine monitor, and a sample turbocharged six-cylinder twin for the 2 engines page. Because the airplane is parked, speed reads zero, the map has no flight plan and the transponder on the radio page reports flight level 000. The test server does not fly the autopilot, so for the GTN pictures the GFC 500 was given a sample state (AP and FD on, HDG 270° and VS +500 fpm active, ALT armed at 5000 ft) to show its lamps. The engine numbers are the test server's sample values, not a recording of a real flight; on the twin the right engine's number 3 cylinder is deliberately hot, to show a CHT in the caution range.
 
@@ -101,7 +101,7 @@ Tap the status line at the bottom for these hints on the tablet.
 
 An original, generic engine panel for piston singles and twins (it was made with the Baron 58 and the Navajo Chieftain in mind). It is read only, fits a phone or tablet in either orientation without scrolling, and opens at `http://<PC address>:8750/engines` or from the panel key.
 
-- One card per reading: **RPM**, **MAP**, **FF** (GPH), **FUEL P** (when the aircraft has it), **OIL P**, **OIL T**, **CHT** (hottest cylinder), **EGT** (hottest cylinder) and **TIT** on turbocharged engines. Each card has one bar per engine: **L** and **R** on a twin, numbered on three or more, a single bar on a single.
+- One card per reading: **MAP**, **RPM**, **FF** (GPH), **FUEL P** (when the aircraft has it), **OIL P**, **OIL T**, **CHT** (hottest cylinder), **EGT** (hottest cylinder) and **TIT** on turbocharged engines. Each card has one bar per engine: **L** and **R** on a twin, numbered on three or more, a single bar on a single.
 - The coloured strip beside each bar shows the aircraft's limits from Plane Maker (green, yellow, red). A reading turns yellow in a caution range and red past a limit. Low limits (oil pressure) are ignored while that engine is stopped.
 - **Cylinders**: one block per engine. The cyan column and upper number are each cylinder's EGT, the white mark and lower number its CHT; the hottest CHT is highlighted.
 - **Fuel**: every tank by side (L/R, IN/OUT when a side has two), remaining, used, total flow and endurance at the current flow, in US gallons (6 lb/gal).
